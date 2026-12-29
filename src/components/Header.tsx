@@ -8,6 +8,7 @@ interface HeaderProps {
   backendOnline: boolean | null;
   demoMode: boolean;
   onOpenSettings: () => void;
+  showModeSwitcher?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -17,6 +18,7 @@ export const Header: React.FC<HeaderProps> = ({
   backendOnline,
   demoMode,
   onOpenSettings,
+  showModeSwitcher = true,
 }) => {
   return (
     <header className="w-full pt-6 pb-4 px-4 flex flex-col items-center select-none">
@@ -34,53 +36,59 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Mode Switcher Pill Tabs */}
       <div className="flex items-center justify-between w-full max-w-md px-2 gap-2">
-        <div className="flex bg-gray-200/80 p-1 rounded-full shadow-inner border border-gray-300/40 text-sm font-semibold flex-1 max-w-xs mx-auto">
-          <button
-            type="button"
-            onClick={() => {
-              if (authMode !== 'login') onSelectMode('login');
-            }}
-            className={`flex-1 py-1.5 px-4 rounded-full transition-all duration-200 text-center cursor-pointer ${
-              authMode === 'login'
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            Iniciar Sesión
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              if (authMode !== 'register') onSelectMode('register');
-            }}
-            className={`flex-1 py-1.5 px-4 rounded-full transition-all duration-200 text-center cursor-pointer ${
-              authMode === 'register'
-                ? 'bg-white text-gray-900 shadow-sm'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            Crear Cuenta
-          </button>
-        </div>
+        {showModeSwitcher ? (
+          <div className="flex bg-gray-200/80 p-1 rounded-full shadow-inner border border-gray-300/40 text-sm font-semibold flex-1 max-w-xs mx-auto">
+            <button
+              type="button"
+              onClick={() => {
+                if (authMode !== 'login') onSelectMode('login');
+              }}
+              className={`flex-1 py-1.5 px-4 rounded-full transition-all duration-200 text-center cursor-pointer ${
+                authMode === 'login'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Iniciar Sesión
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (authMode !== 'register') onSelectMode('register');
+              }}
+              className={`flex-1 py-1.5 px-4 rounded-full transition-all duration-200 text-center cursor-pointer ${
+                authMode === 'register'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              Crear Cuenta
+            </button>
+          </div>
+        ) : (
+          <div className="flex-1" />
+        )}
 
         {/* Action Controls: Restart & Settings */}
         <div className="flex items-center gap-1.5">
           {/* Reset button */}
-          <button
-            type="button"
-            onClick={onResetChat}
-            className="p-2 text-gray-500 hover:text-gray-800 bg-white/80 hover:bg-white rounded-full shadow-xs border border-gray-200/70 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-            title="Reiniciar chat"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="2"
-                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-              />
-            </svg>
-          </button>
+          {showModeSwitcher && (
+            <button
+              type="button"
+              onClick={onResetChat}
+              className="p-2 text-gray-500 hover:text-gray-800 bg-white/80 hover:bg-white rounded-full shadow-xs border border-gray-200/70 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              title="Reiniciar chat"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+                />
+              </svg>
+            </button>
+          )}
 
           {/* Backend Status / Settings trigger */}
           <button

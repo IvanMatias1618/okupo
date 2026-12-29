@@ -87,3 +87,34 @@ body {
 .animate-fade-in {
   animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.okupo-wall-bg {
+  background-image: linear-gradient(
+      180deg,
+      rgba(253, 250, 245, 0.88) 0%,
+      rgba(244, 235, 218, 0.84) 55%,
+      rgba(235, 224, 204, 0.9) 100%
+    ),
+    url('/static/fondo_pared.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.okupo-map-grid {
+  background-color: #f3ede0;
+  background-image:
+    linear-gradient(rgba(166, 124, 82, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(166, 124, 82, 0.14) 1px, transparent 1px),
+    radial-gradient(circle at 24% 34%, rgba(16, 185, 129, 0.12) 0, transparent 32%),
+    radial-gradient(circle at 76% 62%, rgba(249, 115, 22, 0.12) 0, transparent 36%);
+  background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
+}

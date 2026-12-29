@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Okupo Empresas — Software, Soporte TI e Infraestructura</title>
+    <link rel="icon" type="image/svg+xml" href="/static/logo_okupo_naranja.svg" />
+    <style>
+      @font-face {
+        font-family: 'Poppins';
+        src: url('/static/fonts/Poppins-Regular.ttf') format('truetype');
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Poppins';
+        src: url('/static/fonts/Poppins-SemiBold.ttf') format('truetype');
+        font-weight: 600;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Poppins';
+        src: url('/static/fonts/Poppins-Bold.ttf') format('truetype');
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'Poppins';
+        src: url('/static/fonts/Poppins-ExtraBold.ttf') format('truetype');
+        font-weight: 800;
+        font-display: swap;
+      }
+
+      :root {
+        --espresso: #2a1b12;
+        --wood: #8b5e34;
+        --wood-light: #d4b996;
+        --gold: #e8b760;
+        --cream: #fdfaf5;
+        --orange: #f97316;
+        --orange-dark: #ea580c;
+        --emerald: #059669;
+        --ink: #2a1b12;
+        --muted: #5a3e2b;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background:
+          linear-gradient(
+            180deg,
+            rgba(253, 250, 245, 0.92) 0%,
+            rgba(244, 235, 218, 0.9) 55%,
+            rgba(235, 224, 204, 0.94) 100%
+          ),
+          url('/static/fondo_pared.jpg') center/cover fixed;
+        line-height: 1.55;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+
+      /* Navbar */
+      .nav {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        backdrop-filter: blur(12px);
+        background: rgba(253, 250, 245, 0.88);
+        border-bottom: 1px solid rgba(212, 185, 150, 0.7);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 12px 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand img {
+        height: 40px;
+        width: auto;
+      }
+
+      .brand-badge {
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: var(--espresso);
+        color: var(--gold);
+        border: 1px solid var(--gold);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 14px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        cursor: pointer;
+        border: none;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, var(--orange), var(--orange-dark));
+        color: #fff;
+        box-shadow: 0 8px 20px rgba(249, 115, 22, 0.28);
+      }
+
+      .btn-dark {
+        background: var(--espresso);
+        color: var(--cream);
+        border: 1px solid var(--gold);
+      }
+
+      .btn-ghost {
+        background: #fff;
+        color: var(--espresso);
+        border: 1px solid var(--wood-light);
+      }
+
+      /* Hero */
+      .hero {
+        padding: 56px 0 40px;
+      }
+
+      .hero-card {
+        background: linear-gradient(135deg, rgba(42, 27, 18, 0.96), rgba(61, 43, 31, 0.93)),
+          url('/static/madera_oscura.jpg') center/cover;
+        color: var(--cream);
+        border-radius: 32px;
+        padding: 44px 36px;
+        border: 2px solid var(--gold);
+        box-shadow: 0 22px 48px rgba(42, 27, 18, 0.26);
+        display: grid;
+        grid-template-columns: 1.35fr 0.65fr;
+        gap: 32px;
+        align-items: center;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-bottom: 12px;
+      }
+
+      .hero h1 {
+        margin: 0 0 14px;
+        font-size: clamp(28px, 4vw, 44px);
+        line-height: 1.12;
+        font-weight: 800;
+      }
+
+      .hero p {
+        margin: 0 0 24px;
+        color: rgba(253, 250, 245, 0.88);
+        font-size: 15px;
+        max-width: 580px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .hero-stats {
+        background: rgba(253, 250, 245, 0.08);
+        border: 1px solid rgba(232, 183, 96, 0.45);
+        border-radius: 24px;
+        padding: 22px;
+        display: grid;
+        gap: 14px;
+      }
+
+      .stat-item strong {
+        display: block;
+        font-size: 20px;
+        color: var(--gold);
+      }
+
+      .stat-item span {
+        font-size: 12px;
+        color: rgba(253, 250, 245, 0.84);
+      }
+
+      /* Sections */
+      section {
+        padding: 28px 0;
+      }
+
+      .section-head {
+        margin-bottom: 22px;
+      }
+
+      .section-head h2 {
+        margin: 0 0 6px;
+        font-size: clamp(22px, 3vw, 30px);
+        font-weight: 800;
+      }
+
+      .section-head p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background: rgba(255, 255, 255, 0.96);
+        border-radius: 24px;
+        padding: 24px;
+        border: 1px solid rgba(212, 185, 150, 0.85);
+        box-shadow: 0 10px 24px rgba(42, 27, 18, 0.07);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .icon-pill {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        background: #fef3c7;
+        border: 1px solid var(--gold);
+        color: var(--espresso);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .card h3 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 800;
+      }
+
+      .card p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .tag {
+        margin-top: auto;
+        align-self: flex-start;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--emerald);
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        padding: 3px 10px;
+        border-radius: 999px;
+      }
+
+      /* Process */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .step {
+        background: rgba(253, 250, 245, 0.95);
+        border: 1px solid var(--wood-light);
+        border-radius: 20px;
+        padding: 18px;
+      }
+
+      .step-num {
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--orange-dark);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .step h4 {
+        margin: 6px 0 4px;
+        font-size: 14px;
+        font-weight: 800;
+      }
+
+      .step p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* CTA Banner */
+      .cta {
+        margin: 24px 0 48px;
+        background: url('/static/madera_clara.jpg') center/cover;
+        border: 2px solid var(--wood);
+        border-radius: 28px;
+        padding: 34px;
+        box-shadow: 0 12px 26px rgba(42, 27, 18, 0.14);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+      }
+
+      .cta h3 {
+        margin: 0 0 6px;
+        font-size: 22px;
+        font-weight: 800;
+      }
+
+      .cta p {
+        margin: 0;
+        font-size: 13px;
+        color: #3d2b1f;
+        max-width: 540px;
+      }
+
+      footer {
+        border-top: 1px solid rgba(166, 124, 82, 0.35);
+        padding: 20px 0 36px;
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      @media (max-width: 900px) {
+        .hero-card {
+          grid-template-columns: 1fr;
+          padding: 32px 24px;
+        }
+        .grid-3 {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .steps {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 600px) {
+        .grid-3,
+        .steps {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="nav">
+      <div class="container nav-inner">
+        <a href="/dashboard" class="brand" aria-label="Volver a Okupo">
+          <img src="/static/logo_okupo_naranja.svg" alt="Okupo" />
+          <span class="brand-badge">Empresas</span>
+        </a>
+        <div class="nav-links">
+          <a href="#servicios" class="btn btn-ghost">Servicios</a>
+          <a href="#proceso" class="btn btn-ghost">Cómo trabajamos</a>
+          <a href="/dashboard" class="btn btn-dark">← Volver al inicio</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <!-- Hero -->
+      <section class="hero">
+        <div class="hero-card">
+          <div>
+            <span class="eyebrow">Software, soporte TI e infraestructura</span>
+            <h1>Impulsa tu negocio con sistemas hechos para operar sin frenos</h1>
+            <p>
+              En <strong>Okupo Empresas</strong> implementamos soluciones de software a la
+              medida y soporte técnico integral: desde agenda de citas, inventario y
+              autofacturación CFDI hasta instalación de sistemas operativos y redes
+              empresariales.
+            </p>
+            <div class="hero-actions">
+              <a href="/support" class="btn btn-primary">Solicitar diagnóstico gratis</a>
+              <a href="#servicios" class="btn btn-dark">Explorar soluciones</a>
+            </div>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong>6 áreas clave</strong>
+              <span>Software operativo + soporte técnico en sitio y remoto.</span>
+            </div>
+            <div class="stat-item">
+              <strong>Implementación ágil</strong>
+              <span>Despliegues por módulos para que tu equipo empiece rápido.</span>
+            </div>
+            <div class="stat-item">
+              <strong>Un solo aliado</strong>
+              <span>Desarrollo, equipos, sistemas operativos y mantenimiento.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Services -->
+      <section id="servicios">
+        <div class="section-head">
+          <h2>Soluciones para empresas y negocios en crecimiento</h2>
+          <p>Elige un módulo individual o arma un paquete completo con soporte continuo.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="icon-pill" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="18" x="3" y="4" rx="2" />
+                <path d="M16 2v4M8 2v4M3 10h18" />
+                <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" />
+              </svg>
+            </div>
+            <h3>Agenda de citas</h3>
+            <p>
+              Reservas en línea, asignación de personal, horarios por sucursal y
+              recordatorios automáticos para reducir inasistencias.
+            </p>
+            <span class="tag">Software operativo</span>
+          </article>
+
+          <article class="card">
+            <div class="icon-pill" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m7.5 4.27 9 5.15" />
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+                <path d="m3.3 7 8.7 5 8.7-5M12 22V12" />
+              </svg>
+            </div>
+            <h3>Control de inventario</h3>
+            <p>
+              Entradas, salidas, stock mínimo, alertas de resurtido, lotes y control
+              de refacciones o productos por almacén.
+            </p>
+            <span class="tag">Software operativo</span>
+          </article>
+
+          <article class="card">
+            <div class="icon-pill" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
+                <path d="M14 2v6h6M8 13h8M8 17h5" />
+              </svg>
+            </div>
+            <h3>Autofacturación CFDI</h3>
+            <p>
+              Portal para que tus clientes generen su factura CFDI 4.0 desde su ticket
+              o compra, reduciendo carga administrativa.
+            </p>
+            <span class="tag">Automatización fiscal</span>
+          </article>
+
+          <article class="card">
+            <div class="icon-pill" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 3v18h18" />
+                <path d="m19 9-5 5-4-4-3 3" />
+              </svg>
+            </div>
+            <h3>Reportes y tableros</h3>
+            <p>
+              Indicadores clave de ventas, productividad, cobranza y operación con
+              exportación a Excel/PDF en tiempo real.
+            </p>
+            <span class="tag">Analítica y control</span>
+          </article>
+
+          <article class="card">
+            <div class="icon-pill" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="14" x="2" y="3" rx="2" />
+                <path d="M8 21h8M12 17v4" />
+              </svg>
+            </div>
+            <h3>Instalación de sistemas operativos</h3>
+            <p>
+              Configuración limpia de Windows, Linux y macOS, drivers, licencias,
+              paquetería, antivirus y migración segura de archivos.
+            </p>
+            <span class="tag">Soporte técnico</span>
+          </article>
+
+          <article class="card">
+            <div class="icon-pill" aria-hidden="true">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="8" x="2" y="2" rx="2" />
+                <rect width="20" height="8" x="2" y="14" rx="2" />
+                <path d="M6 6h.01M6 18h.01" />
+              </svg>
+            </div>
+            <h3>Infraestructura TI y redes</h3>
+            <p>
+              Servidores locales o en nube, cableado estructurado, Wi-Fi empresarial,
+              respaldos automáticos, VPN y políticas de seguridad.
+            </p>
+            <span class="tag">Infraestructura</span>
+          </article>
+        </div>
+      </section>
+
+      <!-- Process -->
+      <section id="proceso">
+        <div class="section-head">
+          <h2>Cómo trabajamos</h2>
+          <p>Un proceso claro, sin sorpresas y enfocado en continuidad operativa.</p>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">Paso 1</span>
+            <h4>Diagnóstico</h4>
+            <p>Revisamos tus procesos, equipos y cuellos de botella actuales.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">Paso 2</span>
+            <h4>Propuesta clara</h4>
+            <p>Definimos alcance, tiempos de entrega y presupuesto transparente.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">Paso 3</span>
+            <h4>Implementación</h4>
+            <p>Instalamos software, equipos y redes con pruebas junto a tu equipo.</p>
+          </div>
+          <div class="step">
+            <span class="step-num">Paso 4</span>
+            <h4>Soporte continuo</h4>
+            <p>Acompañamiento remoto y en sitio, mantenimiento y mejoras.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="cta">
+        <div>
+          <h3>¿Listo para modernizar la operación de tu empresa?</h3>
+          <p>
+            Cuéntanos qué necesitas (citas, inventario, autofacturación, reportes,
+            sistemas operativos o infraestructura) desde nuestro canal de soporte.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a href="/support" class="btn btn-primary">Contactar a Okupo Empresas</a>
+          <a href="/dashboard" class="btn btn-ghost">Volver a mi cuenta</a>
+        </div>
+      </section>
+
+      <footer>
+        <span>© Okupo Empresas — Software, Soporte TI e Infraestructura</span>
+        <span>
+          <a href="/static/docs/aviso_privacidad.html">Aviso de Privacidad</a> ·
+          <a href="/static/docs/terminos_generales.html">Términos Generales</a>
+        </span>
+      </footer>
+    </main>
+  </body>
+</html>

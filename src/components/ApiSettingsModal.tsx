@@ -79,7 +79,10 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
             className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm font-mono text-gray-800 focus:outline-none"
           />
           <span className="text-[11px] text-gray-400 mt-1 block">
-            Endpoints disponibles: <code className="text-gray-600 font-bold">POST /login</code>, <code className="text-gray-600 font-bold">POST /register</code>
+            Endpoints: <code className="text-gray-600 font-bold">/api/health</code>,{' '}
+            <code className="text-gray-600 font-bold">/api/auth/login</code>,{' '}
+            <code className="text-gray-600 font-bold">/api/auth/register</code>,{' '}
+            <code className="text-gray-600 font-bold">/api/auth/me</code>
           </span>
         </div>
 
