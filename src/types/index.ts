@@ -61,6 +61,10 @@ export type { InvoiceRecord } from '../../bindings/InvoiceRecord';
 export type { InvoiceStatus } from '../../bindings/InvoiceStatus';
 export type { PaymentRecord } from '../../bindings/PaymentRecord';
 export type { PaymentStatus } from '../../bindings/PaymentStatus';
+export type { FavoriteCollaboratorSummary } from '../../bindings/FavoriteCollaboratorSummary';
+export type { SavedAddress } from '../../bindings/SavedAddress';
+export type { UpdateProfilePayload } from '../../bindings/UpdateProfilePayload';
+export type { UpsertAddressPayload } from '../../bindings/UpsertAddressPayload';
 
 import type { Rol } from '../../bindings/Rol';
 import type { UserProfile } from '../../bindings/UserProfile';

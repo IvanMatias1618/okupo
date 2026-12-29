@@ -5,7 +5,7 @@ import type {
   UrgencyTier,
   UserSession,
 } from '../types';
-import { fetchCatalog, fetchPublicBusinesses } from '../services/api';
+import { fetchCatalog, fetchPublicBusinesses, resolveApiMediaUrl } from '../services/api';
 
 interface AuthDashboardProps {
   session: UserSession;
@@ -95,12 +95,6 @@ const LEGAL_LINKS = [
   { label: 'Términos por Categorías', href: '/static/docs/terminos_categorias.html' },
   { label: 'Aviso de Privacidad', href: '/static/docs/aviso_privacidad.html' },
   { label: 'Política de Materiales', href: '/static/docs/politica_materiales.html' },
-];
-
-const UPCOMING_CLIENT_SECTIONS = [
-  'Direcciones guardadas',
-  'Métodos de pago',
-  'Facturación',
 ];
 
 const money = (value: number) =>
@@ -234,6 +228,13 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
   const [showAccountMenu, setShowAccountMenu] = useState(false);
   const [showUrgencyModal, setShowUrgencyModal] = useState(false);
   const [copiedToken, setCopiedToken] = useState(false);
+  const [avatarBroken, setAvatarBroken] = useState(false);
+
+  useEffect(() => {
+    setAvatarBroken(false);
+  }, [session.user.avatar_url]);
+
+  const avatarSrc = resolveApiMediaUrl(session.user.avatar_url);
 
   // Wood-framed coverage panel state
   const [coverageCategory, setCoverageCategory] = useState('locksmith');
@@ -422,9 +423,18 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
               aria-expanded={showAccountMenu}
               aria-label="Abrir menú de cuenta"
             >
-              <span className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-amber-600 text-white text-xs font-black flex items-center justify-center shadow-inner">
-                {getInitials(session.user.name)}
-              </span>
+              {avatarSrc && !avatarBroken ? (
+                <img
+                  src={avatarSrc}
+                  alt={session.user.name}
+                  onError={() => setAvatarBroken(true)}
+                  className="w-8 h-8 rounded-full object-cover border border-[#d4b996] shadow-inner"
+                />
+              ) : (
+                <span className="w-8 h-8 rounded-full bg-gradient-to-br from-orange-500 to-amber-600 text-white text-xs font-black flex items-center justify-center shadow-inner">
+                  {getInitials(session.user.name)}
+                </span>
+              )}
               <span className="hidden sm:inline text-xs font-bold text-[#2a1b12] max-w-[100px] truncate">
                 {firstName}
               </span>
@@ -469,6 +479,39 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
 
                 {/* Active Navigation */}
                 <div className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAccountMenu(false);
+                      onNavigate('/profile');
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#2a1b12] hover:bg-[#efe6d2] transition-colors cursor-pointer"
+                  >
+                    <span>Mi perfil</span>
+                    <span className="text-emerald-700">→</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAccountMenu(false);
+                      onNavigate('/addresses');
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#2a1b12] hover:bg-[#efe6d2] transition-colors cursor-pointer"
+                  >
+                    <span>Direcciones guardadas</span>
+                    <span className="text-emerald-700">→</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowAccountMenu(false);
+                      onNavigate('/favorites');
+                    }}
+                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#2a1b12] hover:bg-[#efe6d2] transition-colors cursor-pointer"
+                  >
+                    <span>Expertos favoritos</span>
+                    <span className="text-emerald-700">→</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -546,23 +589,6 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                       <span>→</span>
                     </button>
                   )}
-                </div>
-
-                {/* Upcoming Client Pages */}
-                <div className="pt-2 border-t border-[#e5d5bc]">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[#8c7058] mb-1.5 px-1">
-                    Secciones próximas
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {UPCOMING_CLIENT_SECTIONS.map((label) => (
-                      <span
-                        key={label}
-                        className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-white/80 text-[#7a5d47] border border-[#e5d5bc]"
-                      >
-                        {label}
-                      </span>
-                    ))}
-                  </div>
                 </div>
 
                 {/* Dev + Legal */}

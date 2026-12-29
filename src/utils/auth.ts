@@ -72,6 +72,9 @@ export function canAccessRoute(pathname: string, rol: Rol): boolean {
 export function isProtectedRoute(pathname: string): boolean {
   return (
     pathname === '/dashboard' ||
+    pathname === '/profile' ||
+    pathname === '/addresses' ||
+    pathname === '/favorites' ||
     pathname === '/requests' ||
     pathname === '/support' ||
     pathname === '/collaborator' ||

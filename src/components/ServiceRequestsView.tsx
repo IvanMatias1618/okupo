@@ -15,18 +15,21 @@ import type {
 } from '../types';
 import {
   acceptOffer,
+  addFavoriteCollaborator,
   cancelServiceRequest,
   createPaymentIntent,
   createReview,
   fetchCollaboratorPortfolio,
   fetchCollaboratorReviews,
   fetchEvidenceBlobUrl,
+  fetchMyFavorites,
   fetchMyInvoices,
   fetchMyRequests,
   fetchRequestDetail,
   fetchRequestMessages,
   fetchRequestPayments,
   getPortfolioFileUrl,
+  removeFavoriteCollaborator,
   requestInvoice,
   sendRequestMessage,
   uploadRequestEvidence,
@@ -138,6 +141,7 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
   const [rating, setRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
   const [cancelReason, setCancelReason] = useState('');
+  const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
 
   // Invoice form
@@ -154,12 +158,14 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
     setLoading(true);
     setError(null);
     try {
-      const [list, invList] = await Promise.all([
+      const [list, invList, favList] = await Promise.all([
         fetchMyRequests(session.token),
         fetchMyInvoices(session.token).catch(() => []),
+        fetchMyFavorites(session.token).catch(() => []),
       ]);
       setRequests(list);
       setInvoices(invList);
+      setFavoriteIds(new Set(favList.map((f) => f.collaborator_id)));
       if (!selectedId && list.length > 0) {
         setSelectedId(initialRequestId || list[0].id);
       }
@@ -305,6 +311,35 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
       await loadDetail(detail.request.id);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'No se pudo iniciar el pago.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleFavorite = async (collaboratorId: string) => {
+    setBusy(true);
+    setError(null);
+    const isFav = favoriteIds.has(collaboratorId);
+    try {
+      if (isFav) {
+        await removeFavoriteCollaborator(session.token, collaboratorId);
+        setFavoriteIds((prev) => {
+          const next = new Set(prev);
+          next.delete(collaboratorId);
+          return next;
+        });
+        setNotice('Experto eliminado de favoritos.');
+      } else {
+        await addFavoriteCollaborator(session.token, collaboratorId);
+        setFavoriteIds((prev) => {
+          const next = new Set(prev);
+          next.add(collaboratorId);
+          return next;
+        });
+        setNotice('Experto guardado en tus favoritos.');
+      }
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'No se pudo actualizar favoritos.');
     } finally {
       setBusy(false);
     }
@@ -504,15 +539,31 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
                               Llegada estimada: {offer.eta_minutes} min
                             </div>
                           )}
-                          <button
-                            type="button"
-                            onClick={() => handleToggleColabProfile(offer.collaborator_id)}
-                            className="mt-1 text-[11px] font-bold text-orange-700 hover:underline cursor-pointer"
-                          >
-                            {previewColabId === offer.collaborator_id
-                              ? 'Ocultar perfil y reseñas'
-                              : 'Ver perfil, reseñas y portafolio'}
-                          </button>
+                          <div className="mt-1 flex flex-wrap items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleColabProfile(offer.collaborator_id)}
+                              className="text-[11px] font-bold text-orange-700 hover:underline cursor-pointer"
+                            >
+                              {previewColabId === offer.collaborator_id
+                                ? 'Ocultar perfil y reseñas'
+                                : 'Ver perfil, reseñas y portafolio'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleToggleFavorite(offer.collaborator_id)}
+                              className={`text-[11px] font-bold cursor-pointer disabled:opacity-50 ${
+                                favoriteIds.has(offer.collaborator_id)
+                                  ? 'text-amber-600'
+                                  : 'text-gray-500 hover:text-amber-600'
+                              }`}
+                            >
+                              {favoriteIds.has(offer.collaborator_id)
+                                ? '★ Favorito'
+                                : '☆ Guardar favorito'}
+                            </button>
+                          </div>
                         </div>
                         {offer.status === 'pending' &&
                         (detail.request.status === 'pending' || detail.request.status === 'offered') ? (

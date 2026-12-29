@@ -14,11 +14,13 @@ import { AdminVerificationView } from './components/AdminVerificationView';
 import { CatalogQuoteView } from './components/CatalogQuoteView';
 import { ServiceRequestsView } from './components/ServiceRequestsView';
 import { SupportView } from './components/SupportView';
+import { ClientProfileView } from './components/ClientProfileView';
 import type {
   ChatMessage,
   AuthMode,
   LoginStep,
   RegisterStep,
+  UserProfile,
   UserSession,
 } from './types';
 import {
@@ -100,6 +102,20 @@ export function App() {
   const clearSession = useCallback(() => {
     localStorage.removeItem(SESSION_STORAGE_KEY);
     setSession(null);
+  }, []);
+
+  const handleUserUpdated = useCallback((user: UserProfile) => {
+    setSession((prev) => {
+      if (!prev) return prev;
+      const updated: UserSession = {
+        ...prev,
+        userId: user.id,
+        rol: user.rol,
+        user,
+      };
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(updated));
+      return updated;
+    });
   }, []);
 
   // Listen to browser back/forward buttons
@@ -688,6 +704,9 @@ export function App() {
     location.pathname !== '/catalog' &&
     location.pathname !== '/requests' &&
     location.pathname !== '/support' &&
+    location.pathname !== '/profile' &&
+    location.pathname !== '/addresses' &&
+    location.pathname !== '/favorites' &&
     location.pathname !== '/collaborator/onboarding' &&
     !(
       location.pathname === '/collaborator' &&
@@ -707,6 +726,13 @@ export function App() {
       document.title = 'Okupo — Mis solicitudes';
     } else if (session && location.pathname === '/support') {
       document.title = 'Okupo — Soporte';
+    } else if (
+      session &&
+      (location.pathname === '/profile' ||
+        location.pathname === '/addresses' ||
+        location.pathname === '/favorites')
+    ) {
+      document.title = 'Okupo — Mi Cuenta';
     } else if (
       session &&
       location.pathname === '/collaborator' &&
@@ -798,6 +824,23 @@ export function App() {
         ) : session && location.pathname === '/support' ? (
           <SupportView
             session={session}
+            onBack={() => navigate('/dashboard')}
+          />
+        ) : session &&
+          (location.pathname === '/profile' ||
+            location.pathname === '/addresses' ||
+            location.pathname === '/favorites') ? (
+          <ClientProfileView
+            session={session}
+            initialTab={
+              location.pathname === '/addresses'
+                ? 'addresses'
+                : location.pathname === '/favorites'
+                ? 'favorites'
+                : 'profile'
+            }
+            onUserUpdated={handleUserUpdated}
+            onNavigate={(path) => navigate(path)}
             onBack={() => navigate('/dashboard')}
           />
         ) : session &&

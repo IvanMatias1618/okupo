@@ -3,10 +3,16 @@ import type {
   CatalogResponse,
   CatalogTaskItem,
   OkupoClickQuote,
+  SavedAddress,
   UrgencyTier,
   UserSession,
 } from '../types';
-import { createServiceRequest, fetchCatalog, requestQuote } from '../services/api';
+import {
+  createServiceRequest,
+  fetchCatalog,
+  fetchMyAddresses,
+  requestQuote,
+} from '../services/api';
 
 interface CatalogQuoteViewProps {
   initialCategory?: string;
@@ -52,7 +58,31 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
   // Create request form inside active quote
   const [reqDescription, setReqDescription] = useState('');
   const [reqAddress, setReqAddress] = useState('');
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [creatingRequest, setCreatingRequest] = useState(false);
+
+  useEffect(() => {
+    if (!session) {
+      setSavedAddresses([]);
+      return;
+    }
+    let active = true;
+    fetchMyAddresses(session.token)
+      .then((list) => {
+        if (!active) return;
+        setSavedAddresses(list);
+        if (list.length > 0) {
+          const def = list.find((a) => a.is_default) || list[0];
+          setReqAddress((prev) => (prev.trim() ? prev : def.address_line));
+        }
+      })
+      .catch(() => {
+        // Silencioso si no hay direcciones o falla temporalmente
+      });
+    return () => {
+      active = false;
+    };
+  }, [session]);
 
   useEffect(() => {
     setSelectedCategory(initialCategory || 'all');
@@ -282,6 +312,33 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
                   </div>
                   {session ? (
                     <>
+                      {savedAddresses.length > 0 && (
+                        <div className="space-y-1">
+                          <div className="text-[10px] font-bold uppercase tracking-wider text-[#7a5d47]">
+                            Tus direcciones guardadas
+                          </div>
+                          <div className="flex flex-wrap gap-1.5">
+                            {savedAddresses.map((addr) => {
+                              const selected = reqAddress.trim() === addr.address_line.trim();
+                              return (
+                                <button
+                                  key={addr.id}
+                                  type="button"
+                                  onClick={() => setReqAddress(addr.address_line)}
+                                  className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
+                                    selected
+                                      ? 'bg-emerald-600 text-white border-emerald-600'
+                                      : 'bg-white text-[#2a1b12] border-[#d4b996] hover:bg-[#efe6d2]'
+                                  }`}
+                                >
+                                  {addr.is_default ? '★ ' : ''}
+                                  {addr.label}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      )}
                       <input
                         type="text"
                         required

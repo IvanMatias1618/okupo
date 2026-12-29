@@ -16,6 +16,7 @@ import type {
   DocumentUploadResponse,
   ErrorResponse,
   EvidenceStage,
+  FavoriteCollaboratorSummary,
   ForgotPasswordRequest,
   HealthResponse,
   ImageType,
@@ -33,6 +34,7 @@ import type {
   ReplySupportTicketPayload,
   RequestMessage,
   ResetPasswordRequest,
+  SavedAddress,
   ServiceEvidence,
   ServiceOffer,
   ServiceRequest,
@@ -41,6 +43,8 @@ import type {
   ServiceStatus,
   SupportTicket,
   UpdateFacilitiesRequest,
+  UpdateProfilePayload,
+  UpsertAddressPayload,
   UserProfile,
 } from '../types';
 
@@ -182,6 +186,8 @@ export async function loginUser(payload: LoginRequest, demoMode = false): Promis
         created_at: new Date().toISOString(),
         terms_accepted_at: new Date().toISOString(),
         terms_version: '2026-08-v1',
+        phone: null,
+        avatar_url: null,
       },
     };
   }
@@ -228,6 +234,8 @@ export async function registerUser(
         created_at: now,
         terms_accepted_at: now,
         terms_version: '2026-08-v1',
+        phone: null,
+        avatar_url: null,
       },
     };
   }
@@ -924,5 +932,128 @@ export async function replyAdminSupportTicket(
     token,
     { method: 'POST', body: JSON.stringify(payload) },
     'No se pudo responder el ticket.'
+  );
+}
+
+// ============================================================================
+// Slice 7: Perfil editable, direcciones guardadas y expertos favoritos
+// ============================================================================
+
+export function resolveApiMediaUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  return `${getApiBaseUrl()}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
+export async function updateMyProfile(
+  token: string,
+  payload: UpdateProfilePayload
+): Promise<UserProfile> {
+  return authFetchJson<UserProfile>(
+    '/api/profile',
+    token,
+    { method: 'PUT', body: JSON.stringify(payload) },
+    'No se pudo actualizar tu perfil.'
+  );
+}
+
+export async function uploadMyAvatar(token: string, file: File): Promise<UserProfile> {
+  const formData = new FormData();
+  formData.append('file', file);
+  return authFetchJson<UserProfile>(
+    '/api/profile/avatar',
+    token,
+    { method: 'POST', body: formData },
+    'No se pudo subir tu foto de perfil.'
+  );
+}
+
+export async function deleteMyAvatar(token: string): Promise<UserProfile> {
+  return authFetchJson<UserProfile>(
+    '/api/profile/avatar',
+    token,
+    { method: 'DELETE' },
+    'No se pudo eliminar tu foto de perfil.'
+  );
+}
+
+export async function fetchMyAddresses(token: string): Promise<SavedAddress[]> {
+  return authFetchJson<SavedAddress[]>(
+    '/api/addresses',
+    token,
+    { method: 'GET' },
+    'No se pudieron cargar tus direcciones guardadas.'
+  );
+}
+
+export async function createAddress(
+  token: string,
+  payload: UpsertAddressPayload
+): Promise<SavedAddress> {
+  return authFetchJson<SavedAddress>(
+    '/api/addresses',
+    token,
+    { method: 'POST', body: JSON.stringify(payload) },
+    'No se pudo guardar la dirección.'
+  );
+}
+
+export async function updateAddress(
+  token: string,
+  addressId: string,
+  payload: UpsertAddressPayload
+): Promise<SavedAddress> {
+  return authFetchJson<SavedAddress>(
+    `/api/addresses/${addressId}`,
+    token,
+    { method: 'PUT', body: JSON.stringify(payload) },
+    'No se pudo actualizar la dirección.'
+  );
+}
+
+export async function deleteAddress(
+  token: string,
+  addressId: string
+): Promise<MessageResponse> {
+  return authFetchJson<MessageResponse>(
+    `/api/addresses/${addressId}`,
+    token,
+    { method: 'DELETE' },
+    'No se pudo eliminar la dirección.'
+  );
+}
+
+export async function fetchMyFavorites(
+  token: string
+): Promise<FavoriteCollaboratorSummary[]> {
+  return authFetchJson<FavoriteCollaboratorSummary[]>(
+    '/api/favorites',
+    token,
+    { method: 'GET' },
+    'No se pudieron cargar tus expertos favoritos.'
+  );
+}
+
+export async function addFavoriteCollaborator(
+  token: string,
+  collaboratorId: string
+): Promise<MessageResponse> {
+  return authFetchJson<MessageResponse>(
+    `/api/favorites/${collaboratorId}`,
+    token,
+    { method: 'POST' },
+    'No se pudo guardar en favoritos.'
+  );
+}
+
+export async function removeFavoriteCollaborator(
+  token: string,
+  collaboratorId: string
+): Promise<MessageResponse> {
+  return authFetchJson<MessageResponse>(
+    `/api/favorites/${collaboratorId}`,
+    token,
+    { method: 'DELETE' },
+    'No se pudo quitar de favoritos.'
   );
 }
