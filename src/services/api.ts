@@ -54,6 +54,25 @@ import type {
   UserProfile,
   VerifyEmailRequest,
 } from '../types';
+import {
+  demoCreateAddress,
+  demoDeleteAddress,
+  demoGetAddresses,
+  demoGetCatalog,
+  demoGetCollaboratorStatus,
+  demoGetCurrentUser,
+  demoGetFavorites,
+  demoGetNotifications,
+  demoGetPublicBusinessProfile,
+  demoGetPublicBusinesses,
+  demoOnboardCollaborator,
+  demoRegisterBusiness,
+  demoUpdateFacilities,
+  demoUpdateProfile,
+  demoUploadDocument,
+  getPersistedDemoMode,
+  isDemoToken,
+} from './demoApi';
 
 const STORAGE_API_KEY = 'okupo_finite_api_url';
 const DEFAULT_API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
@@ -98,7 +117,7 @@ async function parseErrorMessage(response: Response, fallback: string): Promise<
 function handleNetworkError(error: unknown, baseUrl: string): never {
   if (error instanceof TypeError && error.message.toLowerCase().includes('fetch')) {
     throw new Error(
-      `No se pudo establecer conexión con el servidor Finite en ${baseUrl}. ¿Está el backend encendido?`
+      `No se pudo conectar con el servidor de Okupo (${baseUrl}). Intenta de nuevo en un momento.`
     );
   }
   throw error;
@@ -274,8 +293,8 @@ export async function registerUser(
 }
 
 export async function fetchCurrentUser(token: string, demoMode = false): Promise<UserProfile> {
-  if (demoMode || token.startsWith('demo-jwt-token-okupo-')) {
-    throw new Error('SESSION_DEMO_SKIP');
+  if (demoMode || isDemoToken(token)) {
+    return demoGetCurrentUser();
   }
 
   return authFetchJson<UserProfile>(
@@ -367,6 +386,9 @@ export function docTypeToApiKey(docType: ImageType): string {
 }
 
 export async function onboardCollaborator(token: string): Promise<Colaborator> {
+  if (isDemoToken(token)) {
+    return demoOnboardCollaborator().collaborator;
+  }
   return authFetchJson<Colaborator>(
     '/api/collaborator/onboard',
     token,
@@ -378,6 +400,9 @@ export async function onboardCollaborator(token: string): Promise<Colaborator> {
 export async function fetchCollaboratorStatus(
   token: string
 ): Promise<CollaboratorStatusResponse | null> {
+  if (isDemoToken(token)) {
+    return demoGetCollaboratorStatus();
+  }
   const baseUrl = getApiBaseUrl();
   try {
     const response = await fetch(`${baseUrl}/api/collaborator/status`, {
@@ -408,6 +433,9 @@ export async function registerBusiness(
   token: string,
   payload: CreateBusinessRequest
 ): Promise<Bussines> {
+  if (isDemoToken(token)) {
+    return demoRegisterBusiness(payload);
+  }
   return authFetchJson<Bussines>(
     '/api/collaborator/business',
     token,
@@ -420,6 +448,9 @@ export async function updateBusinessFacilities(
   token: string,
   payload: UpdateFacilitiesRequest
 ): Promise<Bussines> {
+  if (isDemoToken(token)) {
+    return demoUpdateFacilities(payload);
+  }
   return authFetchJson<Bussines>(
     '/api/collaborator/business/facilities',
     token,
@@ -433,6 +464,10 @@ export async function uploadCollaboratorDocument(
   docType: ImageType,
   file: File
 ): Promise<DocumentUploadResponse> {
+  if (isDemoToken(token)) {
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    return demoUploadDocument(docType, file);
+  }
   const formData = new FormData();
   formData.append('doc_type', docTypeToApiKey(docType));
   formData.append('file', file);
@@ -530,6 +565,14 @@ export async function rejectCollaborator(
 // ============================================================================
 
 export async function fetchCatalog(category?: string): Promise<CatalogResponse> {
+  if (getPersistedDemoMode()) {
+    const cat = demoGetCatalog();
+    if (!category || category === 'all') return cat;
+    return {
+      ...cat,
+      tasks: cat.tasks.filter((t) => t.category_key === category),
+    };
+  }
   const baseUrl = getApiBaseUrl();
   const qs = category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : '';
   try {
@@ -568,6 +611,9 @@ export async function requestQuote(payload: QuoteRequest): Promise<OkupoClickQuo
 }
 
 export async function fetchPublicBusinesses(category: string): Promise<PublicBusinessSummary[]> {
+  if (getPersistedDemoMode()) {
+    return demoGetPublicBusinesses(category);
+  }
   const baseUrl = getApiBaseUrl();
   try {
     const response = await fetch(
@@ -938,6 +984,10 @@ export async function fetchAdminSupportTickets(token: string): Promise<SupportTi
 }
 
 export async function fetchMyBusinesses(token: string): Promise<Bussines[]> {
+  if (isDemoToken(token)) {
+    const st = demoGetCollaboratorStatus();
+    return st?.business ? [st.business] : [];
+  }
   return authFetchJson<Bussines[]>(
     '/api/collaborator/businesses',
     token,
@@ -949,6 +999,9 @@ export async function fetchMyBusinesses(token: string): Promise<Bussines[]> {
 export async function fetchPublicBusinessProfile(
   businessId: string
 ): Promise<PublicBusinessProfile> {
+  if (getPersistedDemoMode() || businessId.startsWith('demo-')) {
+    return demoGetPublicBusinessProfile(businessId);
+  }
   const baseUrl = getApiBaseUrl();
   try {
     const response = await fetch(`${baseUrl}/api/businesses/${businessId}`, {
@@ -991,6 +1044,9 @@ export async function updateMyProfile(
   token: string,
   payload: UpdateProfilePayload
 ): Promise<UserProfile> {
+  if (isDemoToken(token)) {
+    return demoUpdateProfile(payload);
+  }
   return authFetchJson<UserProfile>(
     '/api/profile',
     token,
@@ -1020,6 +1076,9 @@ export async function deleteMyAvatar(token: string): Promise<UserProfile> {
 }
 
 export async function fetchMyAddresses(token: string): Promise<SavedAddress[]> {
+  if (isDemoToken(token)) {
+    return demoGetAddresses();
+  }
   return authFetchJson<SavedAddress[]>(
     '/api/addresses',
     token,
@@ -1032,6 +1091,9 @@ export async function createAddress(
   token: string,
   payload: UpsertAddressPayload
 ): Promise<SavedAddress> {
+  if (isDemoToken(token)) {
+    return demoCreateAddress(payload);
+  }
   return authFetchJson<SavedAddress>(
     '/api/addresses',
     token,
@@ -1057,6 +1119,10 @@ export async function deleteAddress(
   token: string,
   addressId: string
 ): Promise<MessageResponse> {
+  if (isDemoToken(token)) {
+    demoDeleteAddress(addressId);
+    return { message: 'Dirección eliminada (Demo).' };
+  }
   return authFetchJson<MessageResponse>(
     `/api/addresses/${addressId}`,
     token,
@@ -1068,6 +1134,9 @@ export async function deleteAddress(
 export async function fetchMyFavorites(
   token: string
 ): Promise<FavoriteCollaboratorSummary[]> {
+  if (isDemoToken(token)) {
+    return demoGetFavorites();
+  }
   return authFetchJson<FavoriteCollaboratorSummary[]>(
     '/api/favorites',
     token,
@@ -1130,6 +1199,9 @@ export async function createClientReview(
 }
 
 export async function fetchMyNotifications(token: string): Promise<NotificationItem[]> {
+  if (isDemoToken(token)) {
+    return demoGetNotifications();
+  }
   return authFetchJson<NotificationItem[]>(
     '/api/notifications',
     token,

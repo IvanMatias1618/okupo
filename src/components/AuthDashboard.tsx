@@ -1,14 +1,17 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CatalogResponse,
+  CollaboratorStatusResponse,
   PublicBusinessSummary,
   UrgencyTier,
   UserSession,
 } from '../types';
 import { fetchCatalog, fetchPublicBusinesses, resolveApiMediaUrl } from '../services/api';
+import { deriveAccountInfo } from '../utils/accountState';
 
 interface AuthDashboardProps {
   session: UserSession;
+  collaboratorStatus: CollaboratorStatusResponse | null;
   currentPath: string;
   onNavigate: (path: string) => void;
   onLogout: () => void;
@@ -217,12 +220,17 @@ function getInitials(name: string): string {
 
 export const AuthDashboard: React.FC<AuthDashboardProps> = ({
   session,
+  collaboratorStatus,
   onNavigate,
   onLogout,
   backendOnline,
   demoMode,
   onOpenSettings,
 }) => {
+  const accountInfo = useMemo(
+    () => deriveAccountInfo(session, collaboratorStatus),
+    [session, collaboratorStatus]
+  );
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
   const [query, setQuery] = useState('');
   const [showAccountMenu, setShowAccountMenu] = useState(false);
@@ -245,31 +253,23 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
   const carouselRef = useRef<HTMLDivElement>(null);
   const menuContainerRef = useRef<HTMLDivElement>(null);
 
-  // Load live catalog when not in demo mode
+  // Load catalog (live or demo mock via api.ts)
   useEffect(() => {
-    if (demoMode) return;
     let active = true;
     fetchCatalog()
       .then((data) => {
         if (active) setCatalog(data);
       })
       .catch(() => {
-        // Mantiene categorías estáticas de respaldo si el backend está offline
+        // Mantiene categorías estáticas de respaldo si el servidor no responde
       });
     return () => {
       active = false;
     };
   }, [demoMode]);
 
-  // Load real verified businesses for the selected category inside the coverage panel
+  // Load verified businesses (live or demo mock via api.ts)
   useEffect(() => {
-    if (demoMode) {
-      setBusinesses([]);
-      setBusinessesError(false);
-      setLoadingBusinesses(false);
-      return;
-    }
-
     let active = true;
     setLoadingBusinesses(true);
     setBusinessesError(false);
@@ -396,7 +396,8 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
             type="button"
             onClick={onOpenSettings}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold bg-[#fdfaf5] hover:bg-[#f4ebda] rounded-full border border-[#d4b996]/80 text-[#4a2f1e] transition-colors cursor-pointer"
-            title="Configuración de Finite API"
+            title="Estado de conexión y modo demo"
+            aria-label="Estado de conexión y ajustes"
           >
             <span
               className={`w-2 h-2 rounded-full ${
@@ -462,7 +463,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                       Hola, {session.user.name}
                     </span>
                     <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
-                      {session.rol}
+                      {accountInfo.roleLabel}
                     </span>
                   </div>
                   <div className="text-xs text-[#5a3e2b]/80 truncate mt-0.5">
@@ -549,10 +550,10 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                     href="/static/empresas.html"
                     className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#2a1b12] bg-amber-50 hover:bg-amber-100 border border-[#e8b760]/70 transition-colors"
                   >
-                    <span>Okupo Empresas (Software y TI)</span>
+                    <span>Okupo Soluciones (Software y TI)</span>
                     <span className="text-[#8b5e34]">↗</span>
                   </a>
-                  {session.rol === 'Client' && (
+                  {accountInfo.state === 'client' && (
                     <button
                       type="button"
                       onClick={() => {
@@ -565,7 +566,46 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                       <span>→</span>
                     </button>
                   )}
-                  {session.rol === 'Collaborator' && (
+                  {accountInfo.state === 'onboarding_incomplete' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAccountMenu(false);
+                        onNavigate('/collaborator/onboarding');
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition-colors cursor-pointer"
+                    >
+                      <span>Continuar alta ({accountInfo.missingStepsCount} pendiente(s))</span>
+                      <span>→</span>
+                    </button>
+                  )}
+                  {accountInfo.state === 'pending_review' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAccountMenu(false);
+                        onNavigate('/collaborator/onboarding');
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-sky-900 bg-sky-50 hover:bg-sky-100 border border-sky-200/80 transition-colors cursor-pointer"
+                    >
+                      <span>Solicitud en revisión</span>
+                      <span>→</span>
+                    </button>
+                  )}
+                  {accountInfo.state === 'rejected' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowAccountMenu(false);
+                        onNavigate('/collaborator/onboarding');
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-rose-900 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 transition-colors cursor-pointer"
+                    >
+                      <span>Corregir solicitud de alta</span>
+                      <span>→</span>
+                    </button>
+                  )}
+                  {accountInfo.state === 'verified' && (
                     <>
                       <button
                         type="button"
@@ -694,7 +734,9 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
             </svg>
           </button>
           <input
-            type="text"
+            type="search"
+            enterKeyHint="search"
+            aria-label="Buscar servicio en el catálogo"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="¿Qué necesitas hoy? Ej: Cambiar chapa, fuga, contacto..."
@@ -749,7 +791,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                 <span>
                   {catalog
                     ? 'No encontramos tareas con esa búsqueda.'
-                    : 'Conecta Finite para buscar en el catálogo en vivo.'}
+                    : 'Catálogo temporalmente sin conexión.'}
                 </span>
                 <button
                   type="button"
@@ -781,15 +823,14 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
               </div>
               <p className="text-[11px] text-[#5a3e2b]/85 mt-0.5">
                 {activeCategoryMeta?.label}:{' '}
-                {demoMode
-                  ? 'conecta Finite para consultar negocios verificados'
-                  : loadingBusinesses
+                {loadingBusinesses
                   ? 'consultando disponibilidad...'
                   : businessesError
-                  ? 'sin conexión con Finite'
+                  ? 'no se pudo consultar la disponibilidad'
                   : businesses.length === 1
                   ? '1 negocio verificado disponible'
                   : `${businesses.length} negocios verificados disponibles`}
+                {demoMode ? ' (demo)' : ''}
               </p>
             </div>
             <button
@@ -858,9 +899,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                 </div>
                 <div className="text-xs text-[#4a2f1e]">
                   <strong className="block text-[#2a1b12]">
-                    {demoMode
-                      ? 'Vista previa sin conexión a Finite'
-                      : loadingBusinesses
+                    {loadingBusinesses
                       ? 'Buscando especialistas...'
                       : `Aún no hay negocios verificados en ${activeCategoryMeta?.label}`}
                   </strong>
@@ -869,7 +908,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                   </span>
                 </div>
               </div>
-              {session.rol === 'Client' && (
+              {accountInfo.state === 'client' && (
                 <button
                   type="button"
                   onClick={() => onNavigate('/collaborator/onboarding')}
@@ -1019,7 +1058,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
         </div>
       </section>
 
-      {/* Okupo Empresas (Software & IT Support) Landing Card */}
+      {/* Okupo Soluciones (Software & IT Support) Landing Card */}
       <a
         href="/static/empresas.html"
         style={{ backgroundImage: "url('/static/madera_oscura.jpg')" }}
@@ -1027,7 +1066,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
       >
         <div className="space-y-1 text-left">
           <span className="inline-block text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full bg-[#e8b760]/20 text-[#e8b760] border border-[#e8b760]/50">
-            Nuevo · Okupo Empresas
+            Nuevo · Okupo Soluciones
           </span>
           <span className="block font-extrabold text-sm sm:text-base">
             Software, Soporte TI e Infraestructura para negocios
@@ -1041,23 +1080,94 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
         </span>
       </a>
 
-      {/* Become a Collaborator CTA */}
-      <button
-        type="button"
-        onClick={() => onNavigate('/collaborator/onboarding')}
-        style={{ backgroundImage: "url('/static/madera_clara.jpg')" }}
-        className="w-full bg-cover bg-center p-4 rounded-2xl border border-[#a67c52] shadow-md text-[#2a1b12] font-extrabold text-xs sm:text-sm flex items-center justify-between gap-3 hover:brightness-105 cursor-pointer"
-      >
-        <div className="text-left">
-          <span className="block uppercase tracking-wide">¿Eres experto del hogar?</span>
-          <span className="block text-[11px] font-semibold text-[#4a2f1e] mt-0.5">
-            Completa tu alta como colaborador y recibe solicitudes en tu zona
+      {/* State-aware Collaborator Card */}
+      {accountInfo.state === 'client' && (
+        <button
+          type="button"
+          onClick={() => onNavigate('/collaborator/onboarding')}
+          style={{ backgroundImage: "url('/static/madera_clara.jpg')" }}
+          className="w-full bg-cover bg-center p-4 rounded-2xl border border-[#a67c52] shadow-md text-[#2a1b12] font-extrabold text-xs sm:text-sm flex items-center justify-between gap-3 hover:brightness-105 cursor-pointer"
+        >
+          <div className="text-left">
+            <span className="block uppercase tracking-wide">¿Eres experto del hogar?</span>
+            <span className="block text-[11px] font-semibold text-[#4a2f1e] mt-0.5">
+              Completa tu alta como colaborador y recibe solicitudes en tu zona
+            </span>
+          </div>
+          <span className="px-3.5 py-2 rounded-xl bg-[#2a1b12] text-[#fdfaf5] text-[11px] font-bold shrink-0">
+            Comenzar
           </span>
-        </div>
-        <span className="px-3.5 py-2 rounded-xl bg-[#2a1b12] text-[#fdfaf5] text-[11px] font-bold shrink-0">
-          Comenzar
-        </span>
-      </button>
+        </button>
+      )}
+      {accountInfo.state === 'onboarding_incomplete' && (
+        <button
+          type="button"
+          onClick={() => onNavigate('/collaborator/onboarding')}
+          className="w-full p-4 rounded-2xl border-2 border-amber-300 bg-amber-50 text-amber-950 font-extrabold text-xs sm:text-sm flex items-center justify-between gap-3 hover:bg-amber-100 cursor-pointer"
+        >
+          <div className="text-left">
+            <span className="block">Tu alta de colaborador está en progreso</span>
+            <span className="block text-[11px] font-medium text-amber-900 mt-0.5">
+              Siguiente paso: {accountInfo.nextStepLabel} · Documentos {accountInfo.uploadedDocsCount}/4
+            </span>
+          </div>
+          <span className="px-3.5 py-2 rounded-xl bg-amber-700 text-white text-[11px] font-bold shrink-0">
+            Continuar
+          </span>
+        </button>
+      )}
+      {accountInfo.state === 'pending_review' && (
+        <button
+          type="button"
+          onClick={() => onNavigate('/collaborator/onboarding')}
+          className="w-full p-4 rounded-2xl border-2 border-sky-300 bg-sky-50 text-sky-950 font-extrabold text-xs sm:text-sm flex items-center justify-between gap-3 hover:bg-sky-100 cursor-pointer"
+        >
+          <div className="text-left">
+            <span className="block">✓ Solicitud enviada · En revisión</span>
+            <span className="block text-[11px] font-medium text-sky-900 mt-0.5">
+              Recibimos tus 4 documentos. Te avisaremos en cuanto un administrador la valide.
+            </span>
+          </div>
+          <span className="px-3.5 py-2 rounded-xl bg-sky-700 text-white text-[11px] font-bold shrink-0">
+            Ver estado
+          </span>
+        </button>
+      )}
+      {accountInfo.state === 'rejected' && (
+        <button
+          type="button"
+          onClick={() => onNavigate('/collaborator/onboarding')}
+          className="w-full p-4 rounded-2xl border-2 border-rose-300 bg-rose-50 text-rose-950 font-extrabold text-xs sm:text-sm flex items-center justify-between gap-3 hover:bg-rose-100 cursor-pointer"
+        >
+          <div className="text-left">
+            <span className="block">Tu solicitud requiere correcciones</span>
+            <span className="block text-[11px] font-medium text-rose-900 mt-0.5">
+              {collaboratorStatus?.collaborator.rejection_reason ||
+                'Revisa tus documentos para volver a enviarla.'}
+            </span>
+          </div>
+          <span className="px-3.5 py-2 rounded-xl bg-rose-700 text-white text-[11px] font-bold shrink-0">
+            Corregir
+          </span>
+        </button>
+      )}
+      {accountInfo.state === 'verified' && (
+        <button
+          type="button"
+          onClick={() => onNavigate('/my-business')}
+          className="w-full p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-50 text-emerald-950 font-extrabold text-xs sm:text-sm flex items-center justify-between gap-3 hover:bg-emerald-100 cursor-pointer"
+        >
+          <div className="text-left">
+            <span className="block">✓ Ya eres colaborador verificado</span>
+            <span className="block text-[11px] font-medium text-emerald-900 mt-0.5">
+              Administra tu negocio y revisa solicitudes disponibles.
+            </span>
+          </div>
+          <span className="px-3.5 py-2 rounded-xl bg-emerald-700 text-white text-[11px] font-bold shrink-0">
+            Mi negocio
+          </span>
+        </button>
+      )}
 
       {/* Sticky Bottom Client Navigation */}
       <nav
@@ -1113,16 +1223,32 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
           <span>Solicitudes</span>
         </button>
 
-        <button
-          type="button"
-          onClick={() => onNavigate('/collaborator/onboarding')}
-          className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl hover:bg-white/10 text-[#fdfaf5]/85 text-[10px] font-semibold cursor-pointer"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-          </svg>
-          <span>Colaborar</span>
-        </button>
+        {accountInfo.state !== 'admin' && (
+          <button
+            type="button"
+            onClick={() =>
+              onNavigate(
+                accountInfo.state === 'verified' ? '/my-business' : '/collaborator/onboarding'
+              )
+            }
+            className="flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl hover:bg-white/10 text-[#fdfaf5]/85 text-[10px] font-semibold cursor-pointer"
+          >
+            <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+            </svg>
+            <span>
+              {accountInfo.state === 'verified'
+                ? 'Negocio'
+                : accountInfo.state === 'pending_review'
+                ? 'En revisión'
+                : accountInfo.state === 'onboarding_incomplete'
+                ? 'Continuar'
+                : accountInfo.state === 'rejected'
+                ? 'Corregir'
+                : 'Colaborar'}
+            </span>
+          </button>
+        )}
 
         {session.rol === 'Admin' && (
           <button

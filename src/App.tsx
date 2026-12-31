@@ -17,9 +17,11 @@ import { ServiceRequestsView } from './components/ServiceRequestsView';
 import { SupportView } from './components/SupportView';
 import { ClientProfileView } from './components/ClientProfileView';
 import { BusinessProfileView } from './components/BusinessProfileView';
+import { Toast, type ToastMessage } from './components/Toast';
 import type {
   ChatMessage,
   AuthMode,
+  CollaboratorStatusResponse,
   LoginStep,
   RegisterStep,
   UserProfile,
@@ -29,9 +31,19 @@ import {
   loginUser,
   registerUser,
   checkBackendHealth,
+  fetchCollaboratorStatus,
   fetchCurrentUser,
   setUnauthorizedHandler,
 } from './services/api';
+import {
+  getDemoScenario,
+  getPersistedDemoMode,
+  isDemoToken,
+  resetDemoStore,
+  setDemoScenario,
+  setPersistedDemoMode,
+  type DemoScenario,
+} from './services/demoApi';
 import {
   canAccessRoute,
   getDefaultRouteForRole,
@@ -55,8 +67,10 @@ export function App() {
   const [inputValue, setInputValue] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const [backendOnline, setBackendOnline] = useState<boolean | null>(null);
-  const [demoMode, setDemoMode] = useState(false);
+  const [demoMode, setDemoMode] = useState<boolean>(() => getPersistedDemoMode());
+  const [demoScenario, setDemoScenarioState] = useState<DemoScenario>(() => getDemoScenario());
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
 
   // Form State
   const [email, setEmail] = useState('');
@@ -67,9 +81,64 @@ export function App() {
   const [loginStep, setLoginStep] = useState<LoginStep>('ask_email');
   const [registerStep, setRegisterStep] = useState<RegisterStep>('ask_name');
 
-  // Authenticated Session
+  // Authenticated Session + estado único de colaborador
   const [session, setSession] = useState<UserSession | null>(null);
+  const [collaboratorStatus, setCollaboratorStatus] = useState<CollaboratorStatusResponse | null>(
+    null
+  );
   const [checkingSession, setCheckingSession] = useState(true);
+
+  const showToast = useCallback((kind: ToastMessage['kind'], text: string) => {
+    setToast({ id: Date.now() + Math.random(), kind, text });
+  }, []);
+
+  const handleToggleDemoMode = useCallback(
+    (enabled: boolean) => {
+      setDemoMode(enabled);
+      setPersistedDemoMode(enabled);
+      showToast(
+        'info',
+        enabled
+          ? 'Modo demo local activado: puedes probar todos los flujos sin servidor.'
+          : 'Modo demo desactivado: conectando al servidor real.'
+      );
+    },
+    [showToast]
+  );
+
+  const handleApplyDemoScenario = useCallback(
+    (scenario: DemoScenario) => {
+      const store = setDemoScenario(scenario);
+      setDemoScenarioState(scenario);
+      setDemoMode(true);
+      setPersistedDemoMode(true);
+      const demoSession: UserSession = {
+        token: 'demo-jwt-token-okupo-' + scenario,
+        userId: store.profile.id,
+        rol: store.profile.rol,
+        user: store.profile,
+        loginTime: new Date().toISOString(),
+      };
+      localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(demoSession));
+      setSession(demoSession);
+      setCollaboratorStatus(store.collaboratorStatus);
+      setIsSettingsOpen(false);
+      showToast('success', 'Escenario demo aplicado.');
+      if (scenario === 'admin') {
+        window.history.pushState({}, '', '/admin');
+        setLocation(getCurrentLocation());
+      } else {
+        window.history.pushState({}, '', '/dashboard');
+        setLocation(getCurrentLocation());
+      }
+    },
+    [showToast]
+  );
+
+  const handleResetDemo = useCallback(() => {
+    resetDemoStore();
+    handleApplyDemoScenario('client_new');
+  }, [handleApplyDemoScenario]);
 
   const chatEndRef = useRef<HTMLDivElement>(null);
   const timerIdsRef = useRef<number[]>([]);
@@ -104,7 +173,43 @@ export function App() {
   const clearSession = useCallback(() => {
     localStorage.removeItem(SESSION_STORAGE_KEY);
     setSession(null);
+    setCollaboratorStatus(null);
   }, []);
+
+  const refreshAccountState = useCallback(
+    async (activeSession?: UserSession | null) => {
+      const target = activeSession ?? session;
+      if (!target) return;
+
+      const demo = isDemoToken(target.token) || getPersistedDemoMode();
+      try {
+        const freshUser = await fetchCurrentUser(target.token, demo);
+        const roleJustUpgraded =
+          target.rol === 'Client' && freshUser.rol === 'Collaborator';
+        const refreshed: UserSession = {
+          ...target,
+          userId: freshUser.id,
+          rol: freshUser.rol,
+          user: freshUser,
+        };
+        localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(refreshed));
+        setSession(refreshed);
+        if (roleJustUpgraded) {
+          showToast('success', '¡Ya estás verificado como colaborador! Tu negocio está activo.');
+        }
+
+        if (freshUser.rol !== 'Admin') {
+          const st = await fetchCollaboratorStatus(target.token).catch(() => null);
+          setCollaboratorStatus(st);
+        } else {
+          setCollaboratorStatus(null);
+        }
+      } catch {
+        // Silencioso en refrescos secundarios; el 401 global maneja expiración real
+      }
+    },
+    [session, showToast]
+  );
 
   const handleUserUpdated = useCallback((user: UserProfile) => {
     setSession((prev) => {
@@ -174,9 +279,24 @@ export function App() {
           loginTime: parsed.loginTime || new Date().toISOString(),
         };
 
-        if (parsed.token.startsWith('demo-jwt-token-okupo-')) {
+        if (isDemoToken(parsed.token)) {
+          setDemoMode(true);
+          setPersistedDemoMode(true);
           if (active) {
             setSession(loadedSession);
+            const demoUser = await fetchCurrentUser(parsed.token, true).catch(() => loadedSession.user);
+            const updated: UserSession = {
+              ...loadedSession,
+              userId: demoUser.id,
+              rol: demoUser.rol,
+              user: demoUser,
+            };
+            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(updated));
+            setSession(updated);
+            if (demoUser.rol !== 'Admin') {
+              const st = await fetchCollaboratorStatus(parsed.token).catch(() => null);
+              if (active) setCollaboratorStatus(st);
+            }
             setCheckingSession(false);
           }
           return;
@@ -191,7 +311,13 @@ export function App() {
             user: freshUser,
           };
           localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(refreshed));
-          if (active) setSession(refreshed);
+          if (active) {
+            setSession(refreshed);
+            if (freshUser.rol !== 'Admin') {
+              const st = await fetchCollaboratorStatus(parsed.token).catch(() => null);
+              if (active) setCollaboratorStatus(st);
+            }
+          }
         } catch {
           // Si falla la validación remota (ej. token revocado/401), se limpia sesión
           localStorage.removeItem(SESSION_STORAGE_KEY);
@@ -209,6 +335,29 @@ export function App() {
       active = false;
     };
   }, []);
+
+  // Refrescar estado de cuenta al volver al foco de la ventana (ej. tras aprobación admin)
+  useEffect(() => {
+    if (!session) return;
+    const onFocus = () => {
+      refreshAccountState();
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [session, refreshAccountState]);
+
+  // Refrescar estado de colaborador al entrar a vistas clave
+  useEffect(() => {
+    if (!session || checkingSession) return;
+    if (
+      location.pathname === '/dashboard' ||
+      location.pathname === '/collaborator/onboarding' ||
+      location.pathname === '/profile'
+    ) {
+      refreshAccountState();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
 
   // Route guards and role-based redirects
   useEffect(() => {
@@ -891,6 +1040,9 @@ export function App() {
             session={session}
             onNavigate={(path) => navigate(path)}
             onBack={() => navigate(getDefaultRouteForRole(session.rol))}
+            onStatusChanged={(st) => setCollaboratorStatus(st)}
+            onRefreshAccount={() => refreshAccountState()}
+            onToast={showToast}
           />
         ) : session && location.pathname === '/admin' && session.rol === 'Admin' ? (
           <AdminVerificationView
@@ -900,11 +1052,12 @@ export function App() {
         ) : session ? (
           <AuthDashboard
             session={session}
+            collaboratorStatus={collaboratorStatus}
             currentPath={location.pathname}
             onNavigate={(path) => navigate(path)}
             onLogout={handleLogout}
             backendOnline={backendOnline}
-            demoMode={demoMode}
+            demoMode={demoMode || isDemoToken(session.token)}
             onOpenSettings={() => setIsSettingsOpen(true)}
           />
         ) : (
@@ -996,9 +1149,14 @@ export function App() {
         isOpen={isSettingsOpen}
         onClose={() => setIsSettingsOpen(false)}
         demoMode={demoMode}
-        onToggleDemoMode={(val) => setDemoMode(val)}
+        demoScenario={demoScenario}
+        onToggleDemoMode={handleToggleDemoMode}
+        onApplyDemoScenario={handleApplyDemoScenario}
+        onResetDemo={handleResetDemo}
         onBackendStatusChange={(online) => setBackendOnline(online)}
       />
+
+      <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );
 }

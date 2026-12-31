@@ -17,15 +17,29 @@ import {
 } from '../services/api';
 import { LocationPickerMap } from './LocationPickerMap';
 import { RobotAvatar } from './RobotAvatar';
+import { deriveAccountInfo, getVerifyStateLabel } from '../utils/accountState';
 
-const BotGuide: React.FC<{ title: string; children: React.ReactNode }> = ({
-  title,
-  children,
-}) => (
+const OkuTip: React.FC<{
+  title: string;
+  onHide?: () => void;
+  children: React.ReactNode;
+}> = ({ title, onHide, children }) => (
   <div className="flex items-start gap-2.5 p-3 sm:p-3.5 rounded-2xl bg-[#fff6eb] border border-[#f5cdb0] text-[#4a2b1d] shadow-xs">
     <RobotAvatar size="sm" className="shrink-0 mt-0.5" />
-    <div className="text-xs leading-relaxed space-y-1 min-w-0">
-      <div className="font-extrabold text-[#4a2b1d]">{title}</div>
+    <div className="text-xs leading-relaxed space-y-1 min-w-0 flex-1">
+      <div className="flex items-center justify-between gap-2">
+        <div className="font-extrabold text-[#4a2b1d]">{title}</div>
+        {onHide && (
+          <button
+            type="button"
+            onClick={onHide}
+            aria-label="Ocultar consejos de Oku"
+            className="text-[11px] font-bold text-[#7a5d47] hover:text-[#2a1b12] px-1 cursor-pointer shrink-0"
+          >
+            Ocultar
+          </button>
+        )}
+      </div>
       <div className="text-[#6c5243] space-y-1">{children}</div>
     </div>
   </div>
@@ -35,6 +49,9 @@ interface CollaboratorOnboardingViewProps {
   session: UserSession;
   onNavigate?: (path: string) => void;
   onBack: () => void;
+  onStatusChanged?: (status: CollaboratorStatusResponse | null) => void;
+  onRefreshAccount?: () => void;
+  onToast?: (kind: 'success' | 'error' | 'info', text: string) => void;
 }
 
 const CATEGORIES: { value: BussinesCategory; label: string }[] = [
@@ -98,6 +115,9 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
   session,
   onNavigate,
   onBack,
+  onStatusChanged,
+  onRefreshAccount,
+  onToast,
 }) => {
   const [status, setStatus] = useState<CollaboratorStatusResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -107,6 +127,10 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
   const [uploadingDoc, setUploadingDoc] = useState<ImageType | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [showTips, setShowTips] = useState(true);
+  const [editingSubmitted, setEditingSubmitted] = useState(false);
+  const [businessDirty, setBusinessDirty] = useState(false);
+  const [facilitiesDirty, setFacilitiesDirty] = useState(false);
 
   // Business form
   const [businessName, setBusinessName] = useState('');
@@ -129,49 +153,60 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
 
   const isAdmin = session.rol === 'Admin';
 
-  const loadStatus = useCallback(async () => {
-    if (isAdmin) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await fetchCollaboratorStatus(session.token);
-      setStatus(data);
-      if (data?.business) {
-        setBusinessName(data.business.name);
-        setAddress(data.business.address);
-        setCategory(data.business.category);
-        setInventory(data.business.inventory || '');
-        setBio(data.business.bio || '');
-        setAcceptsInvoicing(Boolean(data.business.accepts_invoicing));
-        setCoverage(data.business.coverage || '');
-        setExcludeUnsafeZones(Boolean(data.business.exclude_unsafe_zones));
-        if (typeof data.business.base_lat === 'number') setBaseLat(data.business.base_lat);
-        if (typeof data.business.base_lng === 'number') setBaseLng(data.business.base_lng);
-        if (typeof data.business.coverage_radius_km === 'number') {
-          setRadiusKm(data.business.coverage_radius_km);
-        }
-        if (data.business.transport_type) {
-          setTransportType(data.business.transport_type as TransportType);
-        }
-        if (data.business.schedule_config?.days?.length) {
-          setDays(data.business.schedule_config.days);
-          setAcceptsUrgent(Boolean(data.business.schedule_config.accepts_urgent_24_7));
-          setUrgentNotes(data.business.schedule_config.urgent_notes || '');
-        }
+  const loadStatus = useCallback(
+    async (opts?: { preserveBusiness?: boolean; preserveFacilities?: boolean }) => {
+      if (isAdmin) {
+        setLoading(false);
+        return;
       }
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'No se pudo cargar tu estado.');
-    } finally {
-      setLoading(false);
-    }
-  }, [isAdmin, session.token]);
+      setLoading(true);
+      setError(null);
+      try {
+        const data = await fetchCollaboratorStatus(session.token);
+        setStatus(data);
+        onStatusChanged?.(data);
+        if (data?.business) {
+          if (!opts?.preserveBusiness) {
+            setBusinessName(data.business.name);
+            setAddress(data.business.address);
+            setCategory(data.business.category);
+            setInventory(data.business.inventory || '');
+            setBio(data.business.bio || '');
+            setAcceptsInvoicing(Boolean(data.business.accepts_invoicing));
+            setBusinessDirty(false);
+          }
+          if (!opts?.preserveFacilities) {
+            setCoverage(data.business.coverage || '');
+            setExcludeUnsafeZones(Boolean(data.business.exclude_unsafe_zones));
+            if (typeof data.business.base_lat === 'number') setBaseLat(data.business.base_lat);
+            if (typeof data.business.base_lng === 'number') setBaseLng(data.business.base_lng);
+            if (typeof data.business.coverage_radius_km === 'number') {
+              setRadiusKm(data.business.coverage_radius_km);
+            }
+            if (data.business.transport_type) {
+              setTransportType(data.business.transport_type as TransportType);
+            }
+            if (data.business.schedule_config?.days?.length) {
+              setDays(data.business.schedule_config.days);
+              setAcceptsUrgent(Boolean(data.business.schedule_config.accepts_urgent_24_7));
+              setUrgentNotes(data.business.schedule_config.urgent_notes || '');
+            }
+            setFacilitiesDirty(false);
+          }
+        }
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : 'No se pudo cargar tu estado.');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [isAdmin, onStatusChanged, session.token]
+  );
 
   useEffect(() => {
     loadStatus();
-  }, [loadStatus]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAdmin, session.token]);
 
   const handleStartOnboarding = async () => {
     setStarting(true);
@@ -180,9 +215,13 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
     try {
       await onboardCollaborator(session.token);
       await loadStatus();
-      setNotice('Proceso iniciado. Ahora registra los datos de tu negocio.');
+      const msg = 'Proceso iniciado. Ahora registra los datos de tu negocio.';
+      setNotice(msg);
+      onToast?.('success', msg);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'No se pudo iniciar el onboarding.');
+      const msg = err instanceof Error ? err.message : 'No se pudo iniciar el onboarding.';
+      setError(msg);
+      onToast?.('error', msg);
     } finally {
       setStarting(false);
     }
@@ -190,6 +229,12 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
 
   const handleSaveBusiness = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (businessName.trim().length < 2) {
+      const msg = 'El nombre del negocio debe tener al menos 2 caracteres.';
+      setError(msg);
+      onToast?.('error', msg);
+      return;
+    }
     setBusinessSaveState('saving');
     setError(null);
     setNotice(null);
@@ -203,18 +248,38 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
         bio: bio.trim() || null,
         accepts_invoicing: acceptsInvoicing,
       });
-      await loadStatus();
+      await loadStatus({ preserveFacilities: facilitiesDirty });
       setBusinessSaveState('saved');
+      setBusinessDirty(false);
       setNotice('Datos del negocio guardados.');
+      onToast?.('success', 'Datos del negocio guardados.');
       window.setTimeout(() => setBusinessSaveState('idle'), 2800);
     } catch (err: unknown) {
       setBusinessSaveState('idle');
-      setError(err instanceof Error ? err.message : 'No se pudieron guardar los datos.');
+      const msg = err instanceof Error ? err.message : 'No se pudieron guardar los datos.';
+      setError(msg);
+      onToast?.('error', msg);
     }
   };
 
   const handleSaveFacilities = async (e: React.FormEvent) => {
     e.preventDefault();
+    const activeDays = days.filter((d) => d.enabled);
+    if (activeDays.length === 0 && !acceptsUrgent) {
+      const msg = 'Activa al menos un día laboral o marca disponibilidad de urgencias 24/7.';
+      setError(msg);
+      onToast?.('error', msg);
+      return;
+    }
+    for (const d of activeDays) {
+      if (d.open >= d.close) {
+        const label = WEEK_DAYS.find((w) => w.key === d.day)?.label || d.day;
+        const msg = `En ${label}, la hora de apertura debe ser menor que la de cierre.`;
+        setError(msg);
+        onToast?.('error', msg);
+        return;
+      }
+    }
     setFacilitiesSaveState('saving');
     setError(null);
     setNotice(null);
@@ -238,23 +303,29 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
         base_lng: baseLng,
         coverage_radius_km: radiusKm,
       });
-      await loadStatus();
+      await loadStatus({ preserveBusiness: businessDirty });
       setFacilitiesSaveState('saved');
+      setFacilitiesDirty(false);
       setNotice('Horarios, transporte y cobertura guardados.');
+      onToast?.('success', 'Horarios, transporte y cobertura guardados.');
       window.setTimeout(() => setFacilitiesSaveState('idle'), 2800);
     } catch (err: unknown) {
       setFacilitiesSaveState('idle');
-      setError(err instanceof Error ? err.message : 'No se pudieron guardar las facilidades.');
+      const msg = err instanceof Error ? err.message : 'No se pudieron guardar las facilidades.';
+      setError(msg);
+      onToast?.('error', msg);
     }
   };
 
   const updateDay = (dayKey: string, patch: Partial<DaySchedule>) => {
     setFacilitiesSaveState('idle');
+    setFacilitiesDirty(true);
     setDays((prev) => prev.map((d) => (d.day === dayKey ? { ...d, ...patch } : d)));
   };
 
   const applyPreset = (preset: 'lv' | 'ls' | 'all') => {
     setFacilitiesSaveState('idle');
+    setFacilitiesDirty(true);
     setDays(
       WEEK_DAYS.map((d) => {
         if (preset === 'lv') {
@@ -284,25 +355,32 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
     setNotice(null);
 
     if (file.size > MAX_FILE_BYTES) {
-      setError('El archivo supera el tamaño máximo permitido (10 MB).');
+      const msg = 'El archivo supera el tamaño máximo permitido (10 MB).';
+      setError(msg);
+      onToast?.('error', msg);
       return;
     }
 
     setUploadingDoc(docType);
     try {
       const resp = await uploadCollaboratorDocument(session.token, docType, file);
-      await loadStatus();
+      await loadStatus({ preserveBusiness: businessDirty, preserveFacilities: facilitiesDirty });
+      onRefreshAccount?.();
       if (resp.missing_documents.length === 0) {
-        setNotice(
-          '¡Los 4 documentos están completos! Tu solicitud pasó a revisión administrativa.'
-        );
+        setEditingSubmitted(false);
+        const msg =
+          '¡Solicitud recibida! Tus 4 documentos están completos y pasaron a revisión.';
+        setNotice(msg);
+        onToast?.('success', msg);
       } else {
-        setNotice(
-          `Documento subido correctamente. Faltan ${resp.missing_documents.length} documento(s) para enviar a revisión.`
-        );
+        const msg = `Documento subido correctamente. Faltan ${resp.missing_documents.length} documento(s) para enviar a revisión.`;
+        setNotice(msg);
+        onToast?.('success', msg);
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Error subiendo documento.');
+      const msg = err instanceof Error ? err.message : 'Error subiendo documento.';
+      setError(msg);
+      onToast?.('error', msg);
     } finally {
       setUploadingDoc(null);
     }
@@ -344,18 +422,35 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
   const state = status?.collaborator.state;
   const hasSavedBusiness = Boolean(status?.business);
   const isVerified = state === 'Verified';
+  const isPendingReview = state === 'WaitingRevision' || state === 'OnRevision';
+  const accountInfo = deriveAccountInfo(session, status);
   const firstName = session.user.name.trim().split(/\s+/)[0] || session.user.name;
 
+  const progressSteps = [
+    { label: 'Negocio', done: accountInfo.businessDone },
+    { label: 'Horario', done: accountInfo.scheduleDone },
+    { label: 'Docs', done: accountInfo.docsDone },
+    { label: 'Revisión', done: isPendingReview || isVerified },
+  ];
+  const completedCount = progressSteps.filter((s) => s.done).length;
+  const showReadOnlySummary = (isPendingReview || isVerified) && !editingSubmitted;
+
   return (
-    <div className="w-full max-w-2xl mx-auto px-3 py-5 pb-16 space-y-4 animate-fade-in">
+    <div className="w-full max-w-2xl mx-auto px-3 py-5 pb-20 space-y-4 animate-fade-in">
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-2xl font-extrabold text-[#2a1b12] tracking-tight">
-            {isVerified ? 'Editar mi negocio' : 'Alta de Colaborador'}
+            {isVerified
+              ? 'Mi negocio'
+              : isPendingReview
+              ? 'Solicitud en revisión'
+              : 'Alta de Colaborador'}
           </h2>
           <p className="text-xs text-[#5a3e2b]">
             {isVerified
-              ? 'Actualiza horario, transporte, cobertura y documentos de tu negocio.'
+              ? 'Tu perfil está activo y verificado en Okupo.'
+              : isPendingReview
+              ? 'Ya recibimos tu información. Un administrador la está validando.'
               : 'Completa tu negocio paso a paso y sube tus 4 documentos cuando los tengas.'}
           </p>
         </div>
@@ -368,35 +463,71 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
         </button>
       </div>
 
-      {/* Saludo inicial del Bot de Okupo */}
-      <BotGuide title={`¡Hola, ${firstName}! Soy el bot de Okupo`}>
-        <p>
-          Te acompaño paso a paso para armar tu perfil. Cada dato que llenes ayuda a que los
-          clientes confíen en ti y te lleguen solicitudes que sí encajen con tu oficio y zona.
-        </p>
-      </BotGuide>
-
-      {isVerified && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex flex-wrap items-center justify-between gap-2">
-          <span>✓ Tu negocio ya está verificado y activo en Okupo.</span>
-          <button
-            type="button"
-            onClick={() => onNavigate?.('/my-business')}
-            className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 cursor-pointer"
-          >
-            Ver perfil de tu negocio →
-          </button>
+      {/* Stepper visual de progreso */}
+      {status && (
+        <div className="bg-white rounded-2xl p-3.5 shadow-xs border border-[#d4b996]/60 space-y-2.5">
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-extrabold text-[#2a1b12]">
+              Estado: {getVerifyStateLabel(state)}
+            </span>
+            <span className="font-bold text-oku-terracotta-dark">
+              {completedCount}/4 pasos
+            </span>
+          </div>
+          <div className="w-full h-2 rounded-full bg-[#f4ebda] overflow-hidden">
+            <div
+              className={`h-full rounded-full transition-all duration-500 ${
+                isVerified ? 'bg-emerald-600' : isPendingReview ? 'bg-sky-600' : 'bg-oku-terracotta'
+              }`}
+              style={{ width: `${Math.max(10, (completedCount / 4) * 100)}%` }}
+            />
+          </div>
+          <div className="grid grid-cols-4 gap-1 text-center">
+            {progressSteps.map((st, idx) => (
+              <div
+                key={st.label}
+                className={`text-[11px] font-bold py-1 px-1 rounded-lg ${
+                  st.done
+                    ? 'bg-emerald-50 text-emerald-800'
+                    : 'bg-gray-50 text-gray-500'
+                }`}
+              >
+                {st.done ? '✓ ' : `${idx + 1}. `}
+                {st.label}
+              </div>
+            ))}
+          </div>
         </div>
       )}
 
+      {/* Saludo breve de Oku */}
+      {showTips && !showReadOnlySummary && (
+        <OkuTip
+          title={`¡Hola, ${firstName}! Soy Oku`}
+          onHide={() => setShowTips(false)}
+        >
+          <p>
+            Te guío para armar tu perfil. Todo lo que guardes se conserva automáticamente y puedes
+            completarlo en varias sesiones.
+          </p>
+        </OkuTip>
+      )}
+
       {error && (
-        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+        <div
+          role="alert"
+          className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium"
+        >
           ✕ {error}
         </div>
       )}
 
       {notice && (
-        <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+        <div
+          role="status"
+          aria-live="polite"
+          className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"
+        >
           ✓ {notice}
         </div>
       )}
@@ -432,24 +563,120 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
             {starting ? 'Iniciando...' : 'Comenzar registro de colaborador'}
           </button>
         </div>
-      ) : (
-        <div className="space-y-4">
-          {/* Status Banner */}
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-[#d4b996]/60 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="text-[11px] uppercase tracking-wider font-bold text-gray-400">
-                Estado actual
-              </div>
-              <div className="text-sm font-extrabold text-[#2a1b12]">{state}</div>
-            </div>
-            <div className="text-xs text-gray-600">
-              Documentos: <strong>{uploadedTypes.size}/4</strong>
+      ) : showReadOnlySummary ? (
+        <div
+          className={`rounded-3xl p-5 sm:p-6 shadow-md border-2 space-y-4 ${
+            isVerified
+              ? 'bg-emerald-50/70 border-emerald-200'
+              : 'bg-sky-50/70 border-sky-200'
+          }`}
+        >
+          <div className="flex items-start gap-3">
+            <RobotAvatar size="sm" mood={isVerified ? 'celebrate' : 'happy'} />
+            <div className="space-y-1 min-w-0">
+              <h3 className="text-lg font-extrabold text-[#2a1b12]">
+                {isVerified
+                  ? '¡Tu negocio está verificado y activo!'
+                  : '¡Solicitud recibida! Está en revisión'}
+              </h3>
+              <p className="text-xs text-[#4a2f1e] leading-relaxed">
+                {isVerified
+                  ? 'Ya puedes recibir solicitudes en tu zona y administrar tu perfil público.'
+                  : 'Un administrador está validando tus 4 documentos y los datos de tu negocio. Te avisaremos en cuanto quede aprobada.'}
+              </p>
             </div>
           </div>
 
+          <div className="bg-white rounded-2xl p-4 border border-white/80 shadow-xs space-y-2 text-xs text-[#2a1b12]">
+            <div className="flex items-center justify-between">
+              <span className="text-gray-500">Negocio</span>
+              <strong>{status.business?.name || '—'}</strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-gray-500">Zona / cobertura</span>
+              <strong>{status.business?.coverage || 'Por definir'}</strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-gray-500">Documentos recibidos</span>
+              <strong>{uploadedTypes.size}/4 ✓</strong>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-gray-500">Registrado el</span>
+              <strong>
+                {new Date(status.collaborator.registrated_at).toLocaleDateString('es-MX')}
+              </strong>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {isVerified ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => onNavigate?.('/my-business')}
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 cursor-pointer"
+                >
+                  Ver mi negocio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate?.('/collaborator')}
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#2a1b12] hover:bg-[#4a2f1e] cursor-pointer"
+                >
+                  Panel de trabajos
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-sky-700 hover:bg-sky-800 cursor-pointer"
+                >
+                  Volver al inicio
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate?.('/support')}
+                  className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold text-[#2a1b12] bg-white border border-gray-300 hover:bg-gray-50 cursor-pointer"
+                >
+                  Contactar soporte
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={() => setEditingSubmitted(true)}
+              className="px-4 py-2.5 rounded-xl text-xs font-bold text-[#5a3e2b] bg-white/80 border border-[#d4b996] hover:bg-white cursor-pointer"
+            >
+              {isVerified ? 'Editar perfil de negocio' : 'Editar datos enviados'}
+            </button>
+          </div>
+          {isPendingReview && (
+            <p className="text-[11px] text-sky-900/80">
+              Nota: editar tus datos o reemplazar documentos mientras está en revisión puede reiniciar
+              el tiempo de validación.
+            </p>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-4">
+          {isPendingReview && (
+            <div className="p-3 rounded-2xl bg-sky-50 border border-sky-200 text-sky-900 text-xs flex items-center justify-between gap-2">
+              <span>Estás editando una solicitud ya enviada a revisión.</span>
+              <button
+                type="button"
+                onClick={() => setEditingSubmitted(false)}
+                className="font-bold underline cursor-pointer shrink-0"
+              >
+                Ver resumen
+              </button>
+            </div>
+          )}
+
           {state === 'Rejected' && (
             <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs space-y-1">
-              <div className="font-bold">Solicitud rechazada</div>
+              <div className="font-bold">Solicitud requiere correcciones</div>
               <div>
                 Motivo:{' '}
                 {status.collaborator.rejection_reason ||
@@ -458,14 +685,15 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
             </div>
           )}
 
-          {/* Guía Bot antes de Datos del negocio */}
-          <BotGuide title="Cuéntale a los clientes de tu negocio.">
-            <p>
-              Usa un nombre fácil de recordar, elige tu categoría principal y añade tu herramienta
-              básica. Tu dirección base sirve como punto de partida para ubicar tus trabajos y no se
-              publica exacta a desconocidos.
-            </p>
-          </BotGuide>
+          {/* Guía Oku antes de Datos del negocio */}
+          {showTips && (
+            <OkuTip title="Cuéntale a los clientes de tu negocio.">
+              <p>
+                Usa un nombre fácil de recordar, elige tu categoría principal y añade tu herramienta
+                básica. Tu dirección base no se publica exacta a desconocidos.
+              </p>
+            </OkuTip>
+          )}
 
           {/* Step 2: Business Info */}
           <form
@@ -477,9 +705,12 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
               <input
                 type="text"
                 required
+                aria-label="Nombre del negocio o taller"
+                autoComplete="organization"
                 value={businessName}
                 onChange={(e) => {
                   setBusinessSaveState('idle');
+                  setBusinessDirty(true);
                   setBusinessName(e.target.value);
                 }}
                 placeholder="Nombre del negocio o taller"
@@ -489,6 +720,7 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
                 value={String(category)}
                 onChange={(e) => {
                   setBusinessSaveState('idle');
+                  setBusinessDirty(true);
                   setCategory(e.target.value as BussinesCategory);
                 }}
                 className="px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm bg-white focus:border-oku-terracotta focus:outline-none"
@@ -503,9 +735,12 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
             <input
               type="text"
               required
+              aria-label="Dirección base del negocio"
+              autoComplete="street-address"
               value={address}
               onChange={(e) => {
                 setBusinessSaveState('idle');
+                setBusinessDirty(true);
                 setAddress(e.target.value);
               }}
               placeholder="Dirección base del negocio"
@@ -516,6 +751,7 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
               value={inventory}
               onChange={(e) => {
                 setBusinessSaveState('idle');
+                setBusinessDirty(true);
                 setInventory(e.target.value);
               }}
               placeholder="Maletín / herramientas principales (opcional)"
@@ -526,6 +762,7 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
               value={bio}
               onChange={(e) => {
                 setBusinessSaveState('idle');
+                setBusinessDirty(true);
                 setBio(e.target.value);
               }}
               placeholder="Cuéntale a los clientes tu experiencia y garantía (opcional)"
@@ -565,26 +802,22 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
           {/* Step 3: Structured Schedule, Transport & Coverage Map */}
           {status.business && (
             <>
-              <BotGuide title="Horario, urgencias y cómo se calcula tu pago">
-                <p>
-                  <strong>• Tarifa Media (nivel medio):</strong> aplica entre semana de{' '}
-                  <strong>18:00 a 22:59</strong>, sábados, domingos y días festivos oficiales en
-                  México. Paga más que el horario habitual diurno (Lun–Vie 08:00–17:59).
-                </p>
-                <p>
-                  <strong>• Urgencias 24/7 y sus beneficios:</strong> si activas urgencias, podrás
-                  recibir solicitudes nocturnas (<strong>23:00–07:59</strong>) o emergencias
-                  activadas por el cliente: tienen la <strong>tarifa más alta</strong>, prioridad en
-                  la asignación y menos competencia.
-                </p>
-                <p>
-                  <strong>• Vehículo y tu pago:</strong> recibes el <strong>75% bruto</strong> del
-                  total cotizado menos retenciones fiscales (1% ISR + 8% IVA + 1.5% IMSS = 10.5%).
-                  Hoy el tipo de vehículo <strong>no modifica automáticamente la tarifa</strong>,
-                  pero ayuda a asignarte trabajos acordes a tu carga/herramienta y a estimar tus
-                  gastos reales de traslado al ofertar.
-                </p>
-              </BotGuide>
+              {showTips && (
+                <OkuTip title="Horario, urgencias y cómo se calcula tu pago">
+                  <p>
+                    <strong>• Tarifa Media:</strong> entre semana <strong>18:00–22:59</strong>, fines
+                    de semana y festivos oficiales en México.
+                  </p>
+                  <p>
+                    <strong>• Urgencias 24/7:</strong> solicitudes nocturnas (
+                    <strong>23:00–07:59</strong>) o emergencias con tarifa más alta y prioridad.
+                  </p>
+                  <p>
+                    <strong>• Tu pago:</strong> 75% bruto menos retenciones (10.5%). El vehículo
+                    ayuda a asignarte trabajos acordes a tu carga.
+                  </p>
+                </OkuTip>
+              )}
 
               <form
                 onSubmit={handleSaveFacilities}
@@ -806,15 +1039,15 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
             </>
           )}
 
-          {/* Guía Bot antes de Documentos */}
-          <BotGuide title="¿Por qué pedimos estos 4 documentos?">
-            <p>
-              Validamos tu identidad (INE, selfie, comprobante y carta de no antecedentes) para
-              proteger tanto a clientes como a técnicos dentro de Okupo. Solo los{' '}
-              <strong>administradores</strong> pueden revisarlos y puedes subirlos uno por uno en
-              distintas sesiones.
-            </p>
-          </BotGuide>
+          {/* Guía Oku antes de Documentos */}
+          {showTips && (
+            <OkuTip title="¿Por qué pedimos estos 4 documentos?">
+              <p>
+                Validamos tu identidad para proteger a clientes y técnicos. Solo los{' '}
+                <strong>administradores</strong> los revisan y puedes subirlos uno por uno.
+              </p>
+            </OkuTip>
+          )}
 
           {/* Step 4: Documents */}
           <div className="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-[#d4b996]/60 space-y-3">
@@ -849,7 +1082,11 @@ export const CollaboratorOnboardingView: React.FC<CollaboratorOnboardingViewProp
                       {isBusy ? 'Subiendo...' : isUploaded ? 'Reemplazar' : 'Subir archivo'}
                       <input
                         type="file"
-                        accept=".jpg,.jpeg,.png,.webp,.pdf"
+                        accept={
+                          doc.type === 'Selfie'
+                            ? '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp'
+                            : '.jpg,.jpeg,.png,.webp,.pdf'
+                        }
                         className="hidden"
                         disabled={isBusy}
                         onChange={(e) => {

@@ -102,7 +102,8 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onOpenSettings}
             className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-white/80 hover:bg-white rounded-full shadow-xs border border-gray-200/70 transition-all hover:scale-102 cursor-pointer"
-            title="Configuración de Finite API"
+            title="Estado de conexión y modo demo"
+            aria-label="Estado de conexión y ajustes"
           >
             <span
               className={`w-2 h-2 rounded-full ${
@@ -116,7 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             />
             <span className="hidden sm:inline text-gray-600">
-              {demoMode ? 'Demo' : backendOnline ? 'Finite: 3000' : 'Offline'}
+              {demoMode ? 'Demo' : backendOnline ? 'En línea' : 'Sin conexión'}
             </span>
             <svg className="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path
