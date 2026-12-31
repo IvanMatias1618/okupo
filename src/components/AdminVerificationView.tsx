@@ -190,7 +190,7 @@ export const AdminVerificationView: React.FC<AdminVerificationViewProps> = ({
           onClick={() => setActiveTab('collaborators')}
           className={`px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer ${
             activeTab === 'collaborators'
-              ? 'bg-emerald-600 text-white'
+              ? 'bg-oku-terracotta text-white'
               : 'bg-white text-gray-700 border border-gray-200'
           }`}
         >
@@ -201,7 +201,7 @@ export const AdminVerificationView: React.FC<AdminVerificationViewProps> = ({
           onClick={() => setActiveTab('support')}
           className={`px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer ${
             activeTab === 'support'
-              ? 'bg-emerald-600 text-white'
+              ? 'bg-oku-terracotta text-white'
               : 'bg-white text-gray-700 border border-gray-200'
           }`}
         >
@@ -235,13 +235,23 @@ export const AdminVerificationView: React.FC<AdminVerificationViewProps> = ({
             tickets.map((t) => (
               <div
                 key={t.id}
-                className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-2"
+                className={`bg-white rounded-2xl p-4 shadow-sm border space-y-2 ${
+                  t.is_system ? 'border-amber-300 bg-amber-50/40' : 'border-gray-100'
+                }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-sm font-bold text-gray-900">{t.subject}</div>
+                    <div className="text-sm font-bold text-gray-900 flex flex-wrap items-center gap-1.5">
+                      {t.is_system && (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-200 text-amber-950">
+                          AUTO
+                        </span>
+                      )}
+                      <span>{t.subject}</span>
+                    </div>
                     <div className="text-[11px] text-gray-500">
-                      {t.user_name || 'Usuario'} · Estado: <strong>{t.status}</strong>
+                      {t.is_system ? 'Sistema Okupo' : t.user_name || 'Usuario'} · Estado:{' '}
+                      <strong>{t.status}</strong>
                     </div>
                   </div>
                   <button
@@ -251,7 +261,7 @@ export const AdminVerificationView: React.FC<AdminVerificationViewProps> = ({
                       setReplyText(t.admin_reply || '');
                       setReplyStatus('resolved');
                     }}
-                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-emerald-100 text-gray-800 cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-oku-peach-soft text-gray-800 cursor-pointer"
                   >
                     {replyTargetId === t.id ? 'Cerrar' : 'Responder'}
                   </button>
@@ -284,7 +294,7 @@ export const AdminVerificationView: React.FC<AdminVerificationViewProps> = ({
                       <button
                         type="submit"
                         disabled={acting}
-                        className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
+                        className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark cursor-pointer disabled:opacity-50"
                       >
                         Guardar respuesta
                       </button>
@@ -339,7 +349,7 @@ export const AdminVerificationView: React.FC<AdminVerificationViewProps> = ({
                   key={doc.image_type}
                   type="button"
                   onClick={() => handlePreviewDoc(doc.image_type)}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-emerald-100 text-gray-800 cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-gray-100 hover:bg-oku-peach-soft text-gray-800 cursor-pointer"
                 >
                   Ver {doc.image_type}
                 </button>
@@ -381,7 +391,7 @@ export const AdminVerificationView: React.FC<AdminVerificationViewProps> = ({
                 type="button"
                 onClick={handleApprove}
                 disabled={acting}
-                className="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+                className="flex-1 py-2.5 rounded-xl text-xs font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark disabled:opacity-50 cursor-pointer"
               >
                 Aprobar colaborador
               </button>
@@ -416,7 +426,7 @@ export const AdminVerificationView: React.FC<AdminVerificationViewProps> = ({
               <button
                 type="button"
                 onClick={() => handleOpenDetail(item.id)}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark cursor-pointer"
               >
                 Revisar
               </button>

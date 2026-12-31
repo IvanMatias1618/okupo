@@ -28,7 +28,7 @@ export const LegalAcceptanceCard: React.FC<LegalAcceptanceCardProps> = ({
           checked={accepted}
           onChange={(e) => setAccepted(e.target.checked)}
           disabled={disabled}
-          className="mt-0.5 h-4 w-4 accent-emerald-600 rounded cursor-pointer"
+          className="mt-0.5 h-4 w-4 accent-oku-terracotta rounded cursor-pointer"
         />
         <span>
           He leído y acepto todos los documentos legales de Okupo:
@@ -40,7 +40,7 @@ export const LegalAcceptanceCard: React.FC<LegalAcceptanceCardProps> = ({
                   href={doc.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-emerald-700 font-semibold hover:underline"
+                  className="text-oku-terracotta-dark font-semibold hover:underline"
                 >
                   {doc.label}
                 </a>
@@ -63,7 +63,7 @@ export const LegalAcceptanceCard: React.FC<LegalAcceptanceCardProps> = ({
           type="button"
           onClick={onAcceptAndRegister}
           disabled={!accepted || disabled}
-          className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors disabled:opacity-40 cursor-pointer"
+          className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark shadow-sm transition-colors disabled:opacity-40 cursor-pointer"
         >
           {disabled ? 'Creando cuenta...' : 'Aceptar y crear cuenta'}
         </button>

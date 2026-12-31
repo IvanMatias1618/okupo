@@ -3,6 +3,7 @@ import type {
   CollaboratorReviewsResponse,
   CollaboratorStatusResponse,
   EvidenceStage,
+  OpenServiceRequestSummary,
   PortfolioItem,
   RequestMessage,
   ServiceRequest,
@@ -10,6 +11,7 @@ import type {
   UserSession,
 } from '../types';
 import {
+  createClientReview,
   fetchCollaboratorPortfolio,
   fetchCollaboratorRequests,
   fetchCollaboratorReviews,
@@ -78,7 +80,7 @@ export const CollaboratorWorkspaceView: React.FC<CollaboratorWorkspaceViewProps>
   const [statusInfo, setStatusInfo] = useState<CollaboratorStatusResponse | null>(null);
   const [categoryFilter, setCategoryFilter] = useState('all');
 
-  const [openRequests, setOpenRequests] = useState<ServiceRequest[]>([]);
+  const [openRequests, setOpenRequests] = useState<OpenServiceRequestSummary[]>([]);
   const [assignedRequests, setAssignedRequests] = useState<ServiceRequest[]>([]);
   const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
   const [reviewsData, setReviewsData] = useState<CollaboratorReviewsResponse | null>(null);
@@ -89,7 +91,7 @@ export const CollaboratorWorkspaceView: React.FC<CollaboratorWorkspaceViewProps>
   const [notice, setNotice] = useState<string | null>(null);
 
   // Offer form state
-  const [offeringReq, setOfferingReq] = useState<ServiceRequest | null>(null);
+  const [offeringReq, setOfferingReq] = useState<OpenServiceRequestSummary | null>(null);
   const [offerPrice, setOfferPrice] = useState('');
   const [offerEta, setOfferEta] = useState('45');
   const [offerMessage, setOfferMessage] = useState('');
@@ -107,6 +109,12 @@ export const CollaboratorWorkspaceView: React.FC<CollaboratorWorkspaceViewProps>
   const [portCategory, setPortCategory] = useState('locksmith');
   const [portDesc, setPortDesc] = useState('');
   const [portFile, setPortFile] = useState<File | null>(null);
+
+  // Client review form state (para trabajos completados)
+  const [reviewingClientJobId, setReviewingClientJobId] = useState('');
+  const [clientRating, setClientRating] = useState(5);
+  const [clientComment, setClientComment] = useState('');
+  const [reviewedClientJobIds, setReviewedClientJobIds] = useState<Record<string, boolean>>({});
 
   const loadWorkspace = useCallback(async () => {
     setLoading(true);
@@ -163,7 +171,7 @@ export const CollaboratorWorkspaceView: React.FC<CollaboratorWorkspaceViewProps>
     }
   }, [activeJobId, loadJobMessages]);
 
-  const handleOpenOffer = (req: ServiceRequest) => {
+  const handleOpenOffer = (req: OpenServiceRequestSummary) => {
     setOfferingReq(req);
     setOfferPrice(String(req.quoted_price));
     setOfferEta('45');
@@ -268,6 +276,33 @@ export const CollaboratorWorkspaceView: React.FC<CollaboratorWorkspaceViewProps>
     }
   };
 
+  const handleSubmitClientReview = async (e: React.FormEvent, requestId: string) => {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await createClientReview(session.token, requestId, {
+        rating: clientRating,
+        comment: clientComment.trim() || null,
+      });
+      setReviewedClientJobIds((prev) => ({ ...prev, [requestId]: true }));
+      setReviewingClientJobId('');
+      setClientRating(5);
+      setClientComment('');
+      setNotice('Calificación enviada al cliente. ¡Gracias!');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'No se pudo calificar al cliente.';
+      if (msg.toLowerCase().includes('ya') && msg.toLowerCase().includes('calific')) {
+        setReviewedClientJobIds((prev) => ({ ...prev, [requestId]: true }));
+        setReviewingClientJobId('');
+      }
+      setError(msg);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const isVerified = statusInfo?.collaborator.state === 'Verified' || session.rol === 'Admin';
   const activeJob = assignedRequests.find((r) => r.id === activeJobId) || null;
 
@@ -355,7 +390,7 @@ export const CollaboratorWorkspaceView: React.FC<CollaboratorWorkspaceViewProps>
                 onClick={() => setCategoryFilter(cat.key)}
                 className={`px-3 py-1.5 rounded-full text-[11px] font-bold shrink-0 cursor-pointer border ${
                   categoryFilter === cat.key
-                    ? 'bg-emerald-600 text-white border-emerald-600'
+                    ? 'bg-oku-terracotta text-white border-oku-terracotta'
                     : 'bg-white text-gray-700 border-gray-200 hover:bg-gray-50'
                 }`}
               >
@@ -448,10 +483,10 @@ export const CollaboratorWorkspaceView: React.FC<CollaboratorWorkspaceViewProps>
                       )}
                     </div>
                     <div className="text-xs text-[#5a3e2b] mt-0.5">{req.description}</div>
-                    <div className="text-[11px] text-gray-500 mt-1">{req.address}</div>
+                    <div className="text-[11px] text-gray-500 mt-1">📍 {req.zone_summary}</div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-sm font-extrabold text-emerald-700">
+                    <div className="text-sm font-extrabold text-oku-terracotta-dark">
                       {money(req.quoted_price)}
                     </div>
                     <button
@@ -504,11 +539,29 @@ export const CollaboratorWorkspaceView: React.FC<CollaboratorWorkspaceViewProps>
                         type="button"
                         disabled={busy}
                         onClick={() => handleAdvanceStatus(req.id, act.status)}
-                        className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
+                        className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark cursor-pointer disabled:opacity-50"
                       >
                         {act.label}
                       </button>
                     ))}
+                    {req.status === 'completed' && !reviewedClientJobIds[req.id] && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setReviewingClientJobId(reviewingClientJobId === req.id ? '' : req.id);
+                          setClientRating(5);
+                          setClientComment('');
+                        }}
+                        className="px-3 py-1.5 rounded-xl text-xs font-bold text-amber-900 bg-amber-100 border border-amber-300 hover:bg-amber-200 cursor-pointer"
+                      >
+                        {reviewingClientJobId === req.id ? 'Cancelar calificación' : '★ Calificar cliente'}
+                      </button>
+                    )}
+                    {req.status === 'completed' && reviewedClientJobIds[req.id] && (
+                      <span className="px-3 py-1.5 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200">
+                        ✓ Cliente calificado
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => setActiveJobId(expanded ? '' : req.id)}
@@ -517,6 +570,47 @@ export const CollaboratorWorkspaceView: React.FC<CollaboratorWorkspaceViewProps>
                       {expanded ? 'Ocultar chat y evidencia' : 'Chat y evidencia'}
                     </button>
                   </div>
+
+                  {req.status === 'completed' && reviewingClientJobId === req.id && (
+                    <form
+                      onSubmit={(e) => handleSubmitClientReview(e, req.id)}
+                      className="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-amber-950">¿Cómo fue el trato con el cliente?</span>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => setClientRating(star)}
+                              aria-label={`${star} estrellas`}
+                              className={`text-lg leading-none cursor-pointer transition-transform hover:scale-110 ${
+                                star <= clientRating ? 'text-amber-500' : 'text-gray-300'
+                              }`}
+                            >
+                              ★
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <textarea
+                        rows={2}
+                        maxLength={500}
+                        value={clientComment}
+                        onChange={(e) => setClientComment(e.target.value)}
+                        placeholder="Comentario breve (opcional): puntualidad, acceso al lugar, claridad..."
+                        className="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs"
+                      />
+                      <button
+                        type="submit"
+                        disabled={busy}
+                        className="px-4 py-1.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 cursor-pointer disabled:opacity-50"
+                      >
+                        Enviar calificación ({clientRating} ★)
+                      </button>
+                    </form>
+                  )}
 
                   {expanded && activeJob && (
                     <div className="space-y-3 pt-2 border-t border-gray-100">

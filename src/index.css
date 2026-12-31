@@ -1,5 +1,56 @@
 @import "tailwindcss";
 
+@theme {
+  --color-oku-cream: #fff6e8;
+  --color-oku-cream-light: #fffbf4;
+  --color-oku-peach: #ffd9c2;
+  --color-oku-peach-soft: #fff0e4;
+  --color-oku-terracotta: #e86a33;
+  --color-oku-terracotta-dark: #c94f22;
+  --color-oku-brown: #4a2b1d;
+  --color-oku-brown-soft: #6e5040;
+  --color-oku-sage: #4f8a5b;
+
+  /* Neutros cálidos suaves (crema / marrón) en lugar de gris frío */
+  --color-gray-50: #fdfaf5;
+  --color-gray-100: #f6efe6;
+  --color-gray-200: #ebdfd1;
+  --color-gray-300: #dccbbf;
+  --color-gray-400: #a68f7f;
+  --color-gray-500: #836b5c;
+  --color-gray-600: #6c5243;
+  --color-gray-700: #5a3e30;
+  --color-gray-800: #4a2b1d;
+  --color-gray-900: #381f14;
+  --color-gray-950: #28150c;
+
+  /* Verde salvia cálido y sereno para estados simbólicos (Online, Verificado, Listo) */
+  --color-emerald-50: #f1f6f1;
+  --color-emerald-100: #e0ece2;
+  --color-emerald-200: #c3dac6;
+  --color-emerald-300: #9dc2a3;
+  --color-emerald-400: #72a57a;
+  --color-emerald-500: #4f8a5b;
+  --color-emerald-600: #40734a;
+  --color-emerald-700: #355e3d;
+  --color-emerald-800: #2b4c32;
+  --color-emerald-900: #223b28;
+  --color-emerald-950: #16261a;
+
+  /* Escala naranja alineada al terracota oficial de Okupo */
+  --color-orange-50: #fff6ee;
+  --color-orange-100: #ffead8;
+  --color-orange-200: #ffd9c2;
+  --color-orange-300: #f9b58d;
+  --color-orange-400: #f08d5a;
+  --color-orange-500: #e86a33;
+  --color-orange-600: #c94f22;
+  --color-orange-700: #a73e18;
+  --color-orange-800: #873215;
+  --color-orange-900: #6e2812;
+  --color-orange-950: #3d1408;
+}
+
 @font-face {
   font-family: 'Poppins';
   src: url('/static/fonts/Poppins-Regular.ttf') format('truetype');
@@ -51,9 +102,9 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
-  background: #fbf9f6;
-  background: radial-gradient(circle at 50% 0%, #ffffff 0%, #f7f3ed 60%, #ece5da 100%);
-  color: #1f2937;
+  background: #fff6e8;
+  background: radial-gradient(circle at 50% 0%, #fffdf9 0%, #fff6e8 60%, #f5e7d5 100%);
+  color: #4a2b1d;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -66,11 +117,11 @@ body {
   background: transparent;
 }
 .chat-scroll-container::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.12);
+  background: rgba(74, 43, 29, 0.14);
   border-radius: 9999px;
 }
 .chat-scroll-container::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.22);
+  background: rgba(74, 43, 29, 0.24);
 }
 
 @keyframes fadeIn {
@@ -99,9 +150,9 @@ body {
 .okupo-wall-bg {
   background-image: linear-gradient(
       180deg,
-      rgba(253, 250, 245, 0.88) 0%,
-      rgba(244, 235, 218, 0.84) 55%,
-      rgba(235, 224, 204, 0.9) 100%
+      rgba(255, 251, 244, 0.9) 0%,
+      rgba(255, 246, 232, 0.88) 55%,
+      rgba(248, 233, 214, 0.92) 100%
     ),
     url('/static/fondo_pared.jpg');
   background-size: cover;
@@ -110,11 +161,11 @@ body {
 }
 
 .okupo-map-grid {
-  background-color: #f3ede0;
+  background-color: #fbf3e6;
   background-image:
-    linear-gradient(rgba(166, 124, 82, 0.14) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(166, 124, 82, 0.14) 1px, transparent 1px),
-    radial-gradient(circle at 24% 34%, rgba(16, 185, 129, 0.12) 0, transparent 32%),
-    radial-gradient(circle at 76% 62%, rgba(249, 115, 22, 0.12) 0, transparent 36%);
+    linear-gradient(rgba(201, 79, 34, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201, 79, 34, 0.1) 1px, transparent 1px),
+    radial-gradient(circle at 24% 34%, rgba(79, 138, 91, 0.1) 0, transparent 34%),
+    radial-gradient(circle at 76% 62%, rgba(232, 106, 51, 0.1) 0, transparent 38%);
   background-size: 28px 28px, 28px 28px, 100% 100%, 100% 100%;
 }

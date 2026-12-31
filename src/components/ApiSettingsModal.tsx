@@ -76,7 +76,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="http://localhost:3000"
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm font-mono text-gray-800 focus:outline-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-oku-terracotta focus:ring-2 focus:ring-oku-terracotta/15 text-sm font-mono text-gray-800 focus:outline-none"
           />
           <span className="text-[11px] text-gray-400 mt-1 block">
             Endpoints: <code className="text-gray-600 font-bold">/api/health</code>,{' '}
@@ -96,7 +96,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
             type="button"
             onClick={() => onToggleDemoMode(!demoMode)}
             className={`w-12 h-6 flex items-center rounded-full p-1 transition-colors duration-300 ${
-              demoMode ? 'bg-emerald-500' : 'bg-gray-300'
+              demoMode ? 'bg-oku-terracotta' : 'bg-gray-300'
             }`}
           >
             <div
@@ -133,7 +133,7 @@ export const ApiSettingsModal: React.FC<ApiSettingsModalProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors"
+            className="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark shadow-sm transition-colors"
           >
             Guardar
           </button>

@@ -30,7 +30,7 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
       {isBot && (
         <div className="flex-shrink-0 self-end mb-1">
           {showAvatar ? (
-            <RobotAvatar size="md" />
+            <RobotAvatar size="md" mood={message.actions?.length ? 'celebrate' : 'happy'} />
           ) : (
             <div className="w-13 h-13 min-w-[52px]" />
           )}
@@ -41,44 +41,44 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
       <div className="flex flex-col max-w-[82%] sm:max-w-[72%]">
         <div className="relative group">
           {isBot ? (
-            /* Bot Green Bubble */
+            /* Oku Soft Cream-Peach Bubble */
             <div
-              className="relative px-6 py-4 rounded-[26px] rounded-bl-sm text-white font-medium text-[16px] sm:text-[17px] leading-relaxed shadow-md select-text"
+              className="relative px-6 py-4 rounded-[26px] rounded-bl-sm text-[#4a2b1d] font-medium text-[16px] sm:text-[17px] leading-relaxed select-text"
               style={{
-                background: 'linear-gradient(135deg, #44d166 0%, #27b64a 100%)',
-                boxShadow:
-                  '0 6px 18px -2px rgba(39, 182, 74, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25)',
+                background: 'linear-gradient(135deg, #fff6eb 0%, #ffebd8 100%)',
+                boxShadow: '0 3px 12px rgba(74, 43, 29, 0.06)',
+                border: '1px solid #f5cdb0',
               }}
             >
               {/* Bot Speech Tail (Bottom Left) */}
               <div
-                className="absolute -bottom-[2px] -left-2 w-4 h-4 pointer-events-none"
+                className="absolute -bottom-[1px] -left-2 w-4 h-4 pointer-events-none"
                 style={{
                   background:
-                    'radial-gradient(circle at 0 100%, transparent 12px, #27b64a 13px)',
+                    'radial-gradient(circle at 0 100%, transparent 11px, #ffebd8 12px)',
                 }}
               />
-              <p className="whitespace-pre-line break-words font-semibold tracking-wide drop-shadow-[0_1px_1px_rgba(0,0,0,0.12)]">
+              <p className="whitespace-pre-line break-words font-semibold tracking-wide">
                 {displayText}
               </p>
             </div>
           ) : (
-            /* User Light Gray Bubble */
+            /* User Soft White-Cream Bubble */
             <div
-              className="relative px-6 py-3.5 rounded-[26px] rounded-br-sm text-[#2b3543] font-medium text-[16px] sm:text-[17px] leading-relaxed shadow-sm select-text"
+              className="relative px-6 py-3.5 rounded-[26px] rounded-br-sm text-[#4a2b1d] font-medium text-[16px] sm:text-[17px] leading-relaxed select-text"
               style={{
-                background: 'linear-gradient(180deg, #f1f3f7 0%, #e3e7ee 100%)',
+                background: 'linear-gradient(180deg, #ffffff 0%, #faf2e8 100%)',
                 boxShadow:
-                  '0 3px 12px rgba(0, 0, 0, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
-                border: '1px solid rgba(210, 218, 228, 0.6)',
+                  '0 2px 10px rgba(74, 43, 29, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
+                border: '1px solid #ebd9c7',
               }}
             >
               {/* User Speech Tail (Bottom Right) */}
               <div
-                className="absolute -bottom-[2px] -right-2 w-4 h-4 pointer-events-none"
+                className="absolute -bottom-[1px] -right-2 w-4 h-4 pointer-events-none"
                 style={{
                   background:
-                    'radial-gradient(circle at 100% 100%, transparent 12px, #e3e7ee 13px)',
+                    'radial-gradient(circle at 100% 100%, transparent 11px, #faf2e8 12px)',
                 }}
               />
               <div className="flex items-center gap-2">
@@ -151,8 +151,8 @@ export const ChatBubble: React.FC<ChatBubbleProps> = ({
                 onClick={act.action}
                 className={`px-4 py-2 text-sm font-semibold rounded-full transition-all duration-200 shadow-sm active:scale-95 cursor-pointer ${
                   act.primary
-                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-500/20'
-                    : 'bg-white hover:bg-gray-100 text-gray-800 border border-gray-200'
+                    ? 'bg-oku-terracotta hover:bg-oku-terracotta-dark text-white shadow-orange-500/15'
+                    : 'bg-white hover:bg-oku-cream text-oku-brown border border-gray-200'
                 }`}
               >
                 {act.label}

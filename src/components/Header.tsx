@@ -5,6 +5,7 @@ interface HeaderProps {
   authMode: AuthMode;
   onSelectMode: (mode: AuthMode) => void;
   onResetChat: () => void;
+  onLogoClick?: () => void;
   backendOnline: boolean | null;
   demoMode: boolean;
   onOpenSettings: () => void;
@@ -15,6 +16,7 @@ export const Header: React.FC<HeaderProps> = ({
   authMode,
   onSelectMode,
   onResetChat,
+  onLogoClick,
   backendOnline,
   demoMode,
   onOpenSettings,
@@ -23,7 +25,12 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="w-full pt-6 pb-4 px-4 flex flex-col items-center select-none">
       {/* Top Brand Logo */}
-      <div className="flex flex-col items-center justify-center mb-4 transition-transform hover:scale-102">
+      <button
+        type="button"
+        onClick={() => onLogoClick?.()}
+        className="flex flex-col items-center justify-center mb-4 transition-transform hover:scale-102 cursor-pointer focus:outline-none"
+        aria-label="Ir al inicio de Okupo"
+      >
         <img
           src="/static/logo_okupo_naranja.svg"
           alt="Okupo Logo"
@@ -32,12 +39,12 @@ export const Header: React.FC<HeaderProps> = ({
             (e.target as HTMLElement).style.display = 'none';
           }}
         />
-      </div>
+      </button>
 
       {/* Mode Switcher Pill Tabs */}
       <div className="flex items-center justify-between w-full max-w-md px-2 gap-2">
         {showModeSwitcher ? (
-          <div className="flex bg-gray-200/80 p-1 rounded-full shadow-inner border border-gray-300/40 text-sm font-semibold flex-1 max-w-xs mx-auto">
+          <div className="flex bg-[#f3e7d8] p-1 rounded-full shadow-inner border border-[#e7d6c3] text-sm font-semibold flex-1 max-w-xs mx-auto">
             <button
               type="button"
               onClick={() => {
@@ -45,8 +52,8 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               className={`flex-1 py-1.5 px-4 rounded-full transition-all duration-200 text-center cursor-pointer ${
                 authMode === 'login'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-oku-brown shadow-sm'
+                  : 'text-gray-600 hover:text-oku-brown'
               }`}
             >
               Iniciar Sesión
@@ -58,8 +65,8 @@ export const Header: React.FC<HeaderProps> = ({
               }}
               className={`flex-1 py-1.5 px-4 rounded-full transition-all duration-200 text-center cursor-pointer ${
                 authMode === 'register'
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-oku-brown shadow-sm'
+                  : 'text-gray-600 hover:text-oku-brown'
               }`}
             >
               Crear Cuenta

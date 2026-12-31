@@ -3,4 +3,4 @@ import type { BusinessTask } from "./BusinessTask";
 import type { ServiceStatus } from "./ServiceStatus";
 import type { UrgencyTier } from "./UrgencyTier";
 
-export type ServiceRequest = { id: string, client_id: string, collaborator_id: string | null, category: string, task: BusinessTask, task_label: string, description: string, address: string, coordinates: string | null, urgency_tier: UrgencyTier, force_urgent: boolean, quoted_price: number, status: ServiceStatus, cancelled_reason: string | null, created_at: string, updated_at: string, completed_at: string | null, };
+export type ServiceRequest = { id: string, client_id: string, collaborator_id: string | null, category: string, task: BusinessTask, task_label: string, description: string, address: string, coordinates: string | null, neighborhood: string | null, postal_code: string | null, lat: number | null, lng: number | null, urgency_tier: UrgencyTier, force_urgent: boolean, quoted_price: number, status: ServiceStatus, cancelled_reason: string | null, created_at: string, updated_at: string, completed_at: string | null, };

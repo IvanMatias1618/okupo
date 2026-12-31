@@ -1,6 +1,12 @@
 import type { Rol } from '../types';
 
-const AUTH_ROUTES = new Set(['/login', '/register', '/forgot-password', '/reset-password']);
+const AUTH_ROUTES = new Set([
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+  '/verify-email',
+]);
 
 /**
  * Comprueba en cliente si un JWT ya expiró (solo como verificación rápida;
@@ -60,8 +66,11 @@ export function canAccessRoute(pathname: string, rol: Rol): boolean {
   if (pathname === '/collaborator') {
     return rol === 'Collaborator' || rol === 'Admin';
   }
+  if (pathname === '/my-business') {
+    return rol === 'Collaborator' || rol === 'Admin';
+  }
   if (pathname === '/collaborator/onboarding') {
-    return true;
+    return rol !== 'Admin';
   }
   if (pathname === '/dashboard') {
     return true;
@@ -75,6 +84,7 @@ export function isProtectedRoute(pathname: string): boolean {
     pathname === '/profile' ||
     pathname === '/addresses' ||
     pathname === '/favorites' ||
+    pathname === '/my-business' ||
     pathname === '/requests' ||
     pathname === '/support' ||
     pathname === '/collaborator' ||

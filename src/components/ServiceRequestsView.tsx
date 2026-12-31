@@ -437,12 +437,12 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
         <div className="bg-white rounded-3xl p-8 text-center space-y-3 border border-[#d4b996]/70 shadow-sm">
           <p className="text-sm font-bold text-[#2a1b12]">Aún no tienes solicitudes creadas.</p>
           <p className="text-xs text-[#5a3e2b]">
-            Explora el catálogo, cotiza un servicio y crea tu primera solicitud Okupo-Clic.
+            Explora el catálogo, cotiza un servicio y crea tu primera solicitud Okupo.
           </p>
           <button
             type="button"
             onClick={() => onNavigate('/catalog')}
-            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+            className="px-4 py-2.5 rounded-xl bg-oku-terracotta hover:bg-oku-terracotta-dark text-white text-xs font-bold cursor-pointer"
           >
             Ir al catálogo y cotizador
           </button>
@@ -475,7 +475,7 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
                   </div>
                   <div className="text-[11px] text-gray-500 mt-1 truncate">{req.address}</div>
                   <div className="flex items-center justify-between mt-1.5 text-[11px]">
-                    <span className="font-extrabold text-emerald-700">{money(req.quoted_price)}</span>
+                    <span className="font-extrabold text-oku-terracotta-dark">{money(req.quoted_price)}</span>
                     <span className="text-gray-400">
                       {new Date(req.created_at).toLocaleDateString()}
                     </span>
@@ -509,7 +509,7 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
                   </div>
                   <div>
                     <span className="text-gray-500 block">Monto cotizado</span>
-                    <strong className="text-emerald-800">{money(detail.request.quoted_price)} MXN</strong>
+                    <strong className="text-oku-brown">{money(detail.request.quoted_price)} MXN</strong>
                   </div>
                 </div>
 
@@ -531,7 +531,7 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
                         <div className="text-xs">
                           <div className="font-bold text-gray-900">
                             {offer.collaborator_name || 'Colaborador verificado'} —{' '}
-                            <span className="text-emerald-700">{money(offer.proposed_price)}</span>
+                            <span className="text-oku-terracotta-dark">{money(offer.proposed_price)}</span>
                           </div>
                           {offer.message && <div className="text-gray-600">{offer.message}</div>}
                           {offer.eta_minutes && (
@@ -571,7 +571,7 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
                             type="button"
                             disabled={busy}
                             onClick={() => handleAcceptOffer(offer.id)}
-                            className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
+                            className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark cursor-pointer disabled:opacity-50"
                           >
                             Aceptar oferta
                           </button>
@@ -647,7 +647,7 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
                           key={m.id}
                           className={`p-2.5 rounded-2xl text-xs max-w-[85%] ${
                             mine
-                              ? 'ml-auto bg-emerald-600 text-white'
+                              ? 'ml-auto bg-oku-peach-soft border border-oku-peach text-oku-brown'
                               : 'mr-auto bg-white border border-gray-200 text-gray-800'
                           }`}
                         >
@@ -742,7 +742,7 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
                     type="button"
                     disabled={busy}
                     onClick={handleStartPayment}
-                    className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
+                    className="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark cursor-pointer disabled:opacity-50"
                   >
                     Generar intención de pago
                   </button>
@@ -881,7 +881,7 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
               {detail.request.status === 'completed' && (
                 <form
                   onSubmit={handleCreateReview}
-                  className="bg-white rounded-3xl p-5 shadow-md border border-emerald-200 space-y-3"
+                  className="bg-white rounded-3xl p-5 shadow-md border border-oku-peach space-y-3"
                 >
                   <h4 className="text-sm font-extrabold text-[#2a1b12]">Califica este servicio</h4>
                   <div className="flex gap-1.5">
@@ -910,7 +910,7 @@ export const ServiceRequestsView: React.FC<ServiceRequestsViewProps> = ({
                   <button
                     type="submit"
                     disabled={busy}
-                    className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl text-xs font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark cursor-pointer disabled:opacity-50"
                   >
                     Guardar calificación
                   </button>

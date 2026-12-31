@@ -5,4 +5,4 @@ import type { BussinesCategory } from "./BussinesCategory";
 /**
  * Datos iniciales del negocio para el onboarding del colaborador (Paso 2)
  */
-export type CreateBusinessRequest = { name: string, address: string, category: BussinesCategory, services: Array<BusinessTask>, inventory: string | null, };
+export type CreateBusinessRequest = { name: string, address: string, category: BussinesCategory, services: Array<BusinessTask>, inventory: string | null, bio: string | null, accepts_invoicing: boolean | null, };

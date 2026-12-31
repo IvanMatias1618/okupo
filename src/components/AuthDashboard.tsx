@@ -488,7 +488,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                     className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#2a1b12] hover:bg-[#efe6d2] transition-colors cursor-pointer"
                   >
                     <span>Mi perfil</span>
-                    <span className="text-emerald-700">→</span>
+                    <span className="text-oku-terracotta">→</span>
                   </button>
                   <button
                     type="button"
@@ -499,7 +499,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                     className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#2a1b12] hover:bg-[#efe6d2] transition-colors cursor-pointer"
                   >
                     <span>Direcciones guardadas</span>
-                    <span className="text-emerald-700">→</span>
+                    <span className="text-oku-terracotta">→</span>
                   </button>
                   <button
                     type="button"
@@ -510,7 +510,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                     className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#2a1b12] hover:bg-[#efe6d2] transition-colors cursor-pointer"
                   >
                     <span>Expertos favoritos</span>
-                    <span className="text-emerald-700">→</span>
+                    <span className="text-oku-terracotta">→</span>
                   </button>
                   <button
                     type="button"
@@ -521,7 +521,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                     className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#2a1b12] hover:bg-[#efe6d2] transition-colors cursor-pointer"
                   >
                     <span>Mis solicitudes</span>
-                    <span className="text-emerald-700">→</span>
+                    <span className="text-oku-terracotta">→</span>
                   </button>
                   <button
                     type="button"
@@ -532,7 +532,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                     className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#2a1b12] hover:bg-[#efe6d2] transition-colors cursor-pointer"
                   >
                     <span>Catálogo y cotizador</span>
-                    <span className="text-emerald-700">→</span>
+                    <span className="text-oku-terracotta">→</span>
                   </button>
                   <button
                     type="button"
@@ -543,7 +543,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                     className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-[#2a1b12] hover:bg-[#efe6d2] transition-colors cursor-pointer"
                   >
                     <span>Ayuda y soporte</span>
-                    <span className="text-emerald-700">→</span>
+                    <span className="text-oku-terracotta">→</span>
                   </button>
                   <a
                     href="/static/empresas.html"
@@ -552,29 +552,44 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                     <span>Okupo Empresas (Software y TI)</span>
                     <span className="text-[#8b5e34]">↗</span>
                   </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowAccountMenu(false);
-                      onNavigate('/collaborator/onboarding');
-                    }}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-orange-900 bg-orange-50 hover:bg-orange-100 border border-orange-200/70 transition-colors cursor-pointer"
-                  >
-                    <span>¿Quieres ser colaborador?</span>
-                    <span>→</span>
-                  </button>
-                  {(session.rol === 'Collaborator' || session.rol === 'Admin') && (
+                  {session.rol === 'Client' && (
                     <button
                       type="button"
                       onClick={() => {
                         setShowAccountMenu(false);
-                        onNavigate('/collaborator');
+                        onNavigate('/collaborator/onboarding');
                       }}
-                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 transition-colors cursor-pointer"
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-orange-900 bg-orange-50 hover:bg-orange-100 border border-orange-200/70 transition-colors cursor-pointer"
                     >
-                      <span>Panel de colaborador</span>
+                      <span>¿Quieres ser colaborador?</span>
                       <span>→</span>
                     </button>
+                  )}
+                  {session.rol === 'Collaborator' && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAccountMenu(false);
+                          onNavigate('/my-business');
+                        }}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-oku-brown bg-oku-peach-soft hover:bg-oku-peach/70 border border-oku-peach transition-colors cursor-pointer"
+                      >
+                        <span>Tu negocio</span>
+                        <span>→</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowAccountMenu(false);
+                          onNavigate('/collaborator');
+                        }}
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold text-indigo-900 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 transition-colors cursor-pointer"
+                      >
+                        <span>Panel de colaborador</span>
+                        <span>→</span>
+                      </button>
+                    </>
                   )}
                   {session.rol === 'Admin' && (
                     <button
@@ -600,20 +615,22 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                         href={doc.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-[11px] text-emerald-700 font-semibold hover:underline"
+                        className="text-[11px] text-oku-terracotta-dark font-semibold hover:underline"
                       >
                         {doc.label}
                       </a>
                     ))}
                   </div>
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={handleCopyToken}
-                      className="flex-1 py-2 px-3 rounded-xl text-[11px] font-bold bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 cursor-pointer"
-                    >
-                      {copiedToken ? '✓ JWT copiado' : 'Copiar JWT'}
-                    </button>
+                    {!import.meta.env.PROD && (
+                      <button
+                        type="button"
+                        onClick={handleCopyToken}
+                        className="flex-1 py-2 px-3 rounded-xl text-[11px] font-bold bg-white hover:bg-gray-100 text-gray-700 border border-gray-200 cursor-pointer"
+                      >
+                        {copiedToken ? '✓ JWT copiado' : 'Copiar JWT'}
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => {
@@ -706,7 +723,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                       `/catalog?category=${task.category_key}&task=${encodeURIComponent(task.id)}`
                     )
                   }
-                  className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-emerald-50 flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                  className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-oku-peach-soft flex items-center justify-between gap-2 transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="w-8 h-8 rounded-lg bg-[#f4ebda] text-[#5a3e2b] flex items-center justify-center shrink-0">
@@ -722,7 +739,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                       </div>
                     </div>
                   </div>
-                  <span className="text-xs font-extrabold text-emerald-700 shrink-0">
+                  <span className="text-xs font-extrabold text-oku-terracotta-dark shrink-0">
                     Desde {money(task.prices.normal)}
                   </span>
                 </button>
@@ -737,7 +754,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('/catalog')}
-                  className="text-emerald-700 font-bold hover:underline shrink-0 cursor-pointer"
+                  className="text-oku-terracotta-dark font-bold hover:underline shrink-0 cursor-pointer"
                 >
                   Ver catálogo
                 </button>
@@ -848,17 +865,19 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                       : `Aún no hay negocios verificados en ${activeCategoryMeta?.label}`}
                   </strong>
                   <span className="text-[11px] text-[#6b4f3a]">
-                    Puedes cotizar tarifas oficiales Okupo-Clic o postularte como colaborador.
+                    Puedes cotizar tarifas oficiales Okupo o explorar otras categorías.
                   </span>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('/collaborator/onboarding')}
-                className="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold shrink-0 cursor-pointer"
-              >
-                Registrar negocio
-              </button>
+              {session.rol === 'Client' && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/collaborator/onboarding')}
+                  className="px-3 py-1.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold shrink-0 cursor-pointer"
+                >
+                  Registrar negocio
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -900,7 +919,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
           <button
             type="button"
             onClick={() => onNavigate('/catalog')}
-            className="text-xs font-bold text-emerald-800 hover:underline cursor-pointer"
+            className="text-xs font-bold text-oku-terracotta-dark hover:underline cursor-pointer"
           >
             Ver catálogo y cotizador →
           </button>
@@ -960,7 +979,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
           <h2 className="text-sm font-extrabold text-[#2a1b12] uppercase tracking-wider">
             Más solicitados
           </h2>
-          <span className="text-[11px] text-[#7a5d47] font-semibold">Okupo-Clic</span>
+          <span className="text-[11px] text-[#7a5d47] font-semibold">Okupo</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -971,7 +990,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                 type="button"
                 key={srv.key}
                 onClick={() => onNavigate(`/catalog?category=${srv.key}`)}
-                className="group flex flex-col items-center p-3 rounded-2xl bg-[#fdfaf5] hover:bg-emerald-50/70 border border-[#e7d8c0] hover:border-emerald-300 transition-all cursor-pointer text-center shadow-xs"
+                className="group flex flex-col items-center p-3 rounded-2xl bg-[#fffaf2] hover:bg-oku-peach-soft border border-[#eddac6] hover:border-[#f2b892] transition-all cursor-pointer text-center shadow-xs"
               >
                 <div className="w-14 h-14 mb-2 flex items-center justify-center">
                   <img
@@ -983,7 +1002,7 @@ export const AuthDashboard: React.FC<AuthDashboardProps> = ({
                     }}
                   />
                 </div>
-                <span className="text-xs font-extrabold text-[#2a1b12] group-hover:text-emerald-800">
+                <span className="text-xs font-extrabold text-oku-brown group-hover:text-oku-terracotta-dark">
                   {srv.name}
                 </span>
                 <span className="text-[10px] text-[#6b4f3a] leading-tight mt-0.5 line-clamp-1">

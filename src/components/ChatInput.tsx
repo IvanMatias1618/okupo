@@ -42,14 +42,14 @@ export const ChatInput: React.FC<ChatInputProps> = ({
     <div className="w-full flex flex-col items-center">
       {/* Optional Step Hint / Pill */}
       {stepHint && (
-        <div className="mb-2 text-xs font-medium text-gray-500 uppercase tracking-wider bg-gray-100/80 px-3 py-1 rounded-full backdrop-blur-xs">
+        <div className="mb-2 text-xs font-medium text-gray-500 uppercase tracking-wider bg-oku-cream/90 border border-oku-peach/60 px-3 py-1 rounded-full backdrop-blur-xs">
           {stepHint}
         </div>
       )}
 
       <form
         onSubmit={handleSubmit}
-        className="w-full relative flex items-center bg-white rounded-full shadow-lg border border-gray-200/80 p-1.5 transition-all duration-200 focus-within:border-emerald-500 focus-within:ring-4 focus-within:ring-emerald-500/15"
+        className="w-full relative flex items-center bg-white rounded-full shadow-sm border border-gray-200 p-1.5 transition-all duration-200 focus-within:border-oku-terracotta focus-within:ring-4 focus-within:ring-oku-terracotta/12"
       >
         <input
           ref={inputRef}
@@ -105,7 +105,7 @@ export const ChatInput: React.FC<ChatInputProps> = ({
           disabled={!value.trim() || disabled}
           className={`flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${
             value.trim() && !disabled
-              ? 'bg-gradient-to-r from-emerald-500 to-green-600 text-white shadow-md hover:shadow-lg hover:scale-105 active:scale-95 cursor-pointer'
+              ? 'bg-oku-terracotta hover:bg-oku-terracotta-dark text-white shadow-sm hover:scale-105 active:scale-95 cursor-pointer'
               : 'bg-gray-100 text-gray-400 cursor-not-allowed'
           }`}
           title="Enviar"

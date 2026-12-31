@@ -7,6 +7,7 @@ import { AuthDashboard } from './components/AuthDashboard';
 import { ApiSettingsModal } from './components/ApiSettingsModal';
 import { ForgotPasswordView } from './components/ForgotPasswordView';
 import { ResetPasswordView } from './components/ResetPasswordView';
+import { VerifyEmailView } from './components/VerifyEmailView';
 import { LegalAcceptanceCard } from './components/LegalAcceptanceCard';
 import { CollaboratorOnboardingView } from './components/CollaboratorOnboardingView';
 import { CollaboratorWorkspaceView } from './components/CollaboratorWorkspaceView';
@@ -15,6 +16,7 @@ import { CatalogQuoteView } from './components/CatalogQuoteView';
 import { ServiceRequestsView } from './components/ServiceRequestsView';
 import { SupportView } from './components/SupportView';
 import { ClientProfileView } from './components/ClientProfileView';
+import { BusinessProfileView } from './components/BusinessProfileView';
 import type {
   ChatMessage,
   AuthMode,
@@ -701,12 +703,16 @@ export function App() {
     Boolean(session) &&
     location.pathname !== '/forgot-password' &&
     location.pathname !== '/reset-password' &&
+    location.pathname !== '/verify-email' &&
     location.pathname !== '/catalog' &&
     location.pathname !== '/requests' &&
     location.pathname !== '/support' &&
     location.pathname !== '/profile' &&
     location.pathname !== '/addresses' &&
     location.pathname !== '/favorites' &&
+    location.pathname !== '/my-business' &&
+    !location.pathname.startsWith('/business/') &&
+    !(location.pathname === '/dashboard' && session?.rol === 'Collaborator') &&
     location.pathname !== '/collaborator/onboarding' &&
     !(
       location.pathname === '/collaborator' &&
@@ -720,6 +726,8 @@ export function App() {
       document.title = 'Okupo — Recuperar contraseña';
     } else if (location.pathname === '/reset-password') {
       document.title = 'Okupo — Restablecer contraseña';
+    } else if (location.pathname === '/verify-email') {
+      document.title = 'Okupo — Verificar correo';
     } else if (location.pathname === '/catalog') {
       document.title = 'Okupo — Catálogo y Cotizador';
     } else if (session && location.pathname === '/requests') {
@@ -754,14 +762,14 @@ export function App() {
 
   return (
     <div
-      className={`min-h-screen flex flex-col items-center justify-between relative text-gray-900 font-sans selection:bg-emerald-200 selection:text-emerald-900 ${
+      className={`min-h-screen flex flex-col items-center justify-between relative text-[#4a2b1d] font-sans selection:bg-[#ffd9c2] selection:text-[#4a2b1d] ${
         isClientHomeView
           ? 'okupo-wall-bg'
-          : 'bg-radial from-white via-[#f8f6f1] to-[#ebe4d6]'
+          : 'bg-radial from-[#fffdf9] via-[#fff6e8] to-[#f4e4d0]'
       }`}
     >
       {!isClientHomeView && (
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-80 bg-gradient-to-b from-orange-100/40 via-emerald-50/20 to-transparent pointer-events-none rounded-b-full blur-3xl -z-10" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-80 bg-gradient-to-b from-[#ffd9c2]/30 via-[#fff6e8]/20 to-transparent pointer-events-none rounded-b-full blur-3xl -z-10" />
       )}
 
       <div className="w-full max-w-2xl flex-1 flex flex-col justify-between py-2 px-3 sm:px-6">
@@ -773,6 +781,7 @@ export function App() {
               if (authMode === 'login') initLoginFlow();
               else initRegisterFlow();
             }}
+            onLogoClick={() => navigate(session ? '/dashboard' : '/login')}
             backendOnline={backendOnline}
             demoMode={demoMode}
             onOpenSettings={() => setIsSettingsOpen(true)}
@@ -794,6 +803,14 @@ export function App() {
         ) : location.pathname === '/reset-password' ? (
           <div className="flex-1 flex items-center justify-center">
             <ResetPasswordView
+              token={resetToken}
+              demoMode={demoMode}
+              onBackToLogin={() => navigate('/login')}
+            />
+          </div>
+        ) : location.pathname === '/verify-email' ? (
+          <div className="flex-1 flex items-center justify-center">
+            <VerifyEmailView
               token={resetToken}
               demoMode={demoMode}
               onBackToLogin={() => navigate('/login')}
@@ -840,6 +857,7 @@ export function App() {
                 : 'profile'
             }
             onUserUpdated={handleUserUpdated}
+            onOpenSettings={() => setIsSettingsOpen(true)}
             onNavigate={(path) => navigate(path)}
             onBack={() => navigate('/dashboard')}
           />
@@ -851,9 +869,27 @@ export function App() {
             onBack={() => navigate('/dashboard')}
             onNavigate={(path) => navigate(path)}
           />
+        ) : session &&
+          (location.pathname === '/my-business' ||
+            (location.pathname === '/dashboard' && session.rol === 'Collaborator')) ? (
+          <BusinessProfileView
+            session={session}
+            isDashboardMode={location.pathname === '/dashboard'}
+            onLogout={handleLogout}
+            onNavigate={(path) => navigate(path)}
+            onBack={() => navigate('/dashboard')}
+          />
+        ) : location.pathname.startsWith('/business/') ? (
+          <BusinessProfileView
+            session={session}
+            businessId={decodeURIComponent(location.pathname.slice('/business/'.length))}
+            onNavigate={(path) => navigate(path)}
+            onBack={() => navigate(session ? '/dashboard' : '/catalog')}
+          />
         ) : session && location.pathname === '/collaborator/onboarding' ? (
           <CollaboratorOnboardingView
             session={session}
+            onNavigate={(path) => navigate(path)}
             onBack={() => navigate(getDefaultRouteForRole(session.rol))}
           />
         ) : session && location.pathname === '/admin' && session.rol === 'Admin' ? (

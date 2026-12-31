@@ -1,163 +1,215 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Términos y Condiciones Generales - Okupo</title>
-            <style>
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            padding: 20px; 
-            line-height: 1.6; 
-            color: #333;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        .logo { text-align: center; margin-bottom: 20px; }
-        .logo img { width: 160px; height: auto; }
-        h1 { font-size: 20px; text-align: center; margin-bottom: 30px; }
-        pre { 
-            white-space: pre-wrap; 
-            word-wrap: break-word;
-            font-family: inherit;
-            background: #f9f9f9;
-            padding: 15px;
-            border-radius: 10px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Términos y condiciones | OKUPO</title>
+  <link rel="icon" href="/icon.jpg" type="image/jpeg">
+  <style>
+    :root {
+      --bg: #fdf8f2;
+      --surface: #ffffff;
+      --ink: #2c241d;
+      --muted: #6b5b4e;
+      --accent: #ec662c;
+      --border: #efe3d5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .brand img { height: 28px; width: auto; }
+    nav {
+      display: flex;
+      gap: 14px;
+      font-size: 14px;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    nav a:hover, nav a.active { color: var(--accent); }
+    main {
+      max-width: 780px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 4px 20px rgba(44, 36, 29, 0.04);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .updated {
+      margin: 0 0 24px;
+      font-size: 14px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 18px;
+      margin: 24px 0 8px;
+      color: var(--ink);
+    }
+    p { margin: 0 0 12px; font-size: 15px; }
+    a { color: var(--accent); }
+    footer {
+      max-width: 780px;
+      margin: 0 auto 32px;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); text-decoration: underline; }
+    @media (max-width: 480px) {
+      article { padding: 20px 16px; border-radius: 14px; }
+      h1 { font-size: 22px; }
+      h2 { font-size: 17px; }
+      p { font-size: 14px; }
+    }
+  </style>
 </head>
 <body>
-    <div class="logo"><img src="/static/img/logo.svg" alt="Okupo Logo"></div>
-    <h1>TÉRMINOS Y CONDICIONES GENERALES DE USO DE LA PLATAFORMA "OKUPO CLIC"</h1>
-    <pre>
-Bienvenido a Okupo Clic. Los presentes Términos y Condiciones regulan el acceso y uso de
-nuestra aplicación móvil y plataforma digital (en adelante, la "Plataforma"). Al crear una cuenta,
-descargar la aplicación o utilizar nuestros servicios, usted (en adelante, el "Usuario" o "Cliente")
-acepta de manera expresa, tácita e irrevocable sujetarse al presente contrato digital. Si no está
-de acuerdo con estos términos, deberá abstenerse de utilizar la Plataforma.
-1. Naturaleza Jurídica del Servicio (Deslinde de Responsabilidad)
-Okupo Clic es una plataforma tecnológica de intermediación y mediación digital. El Usuario
-reconoce y acepta que Okupo Clic no presta servicios de mantenimiento, albañilería, fontanería,
-cerrajería, fletes ni ningún otro servicio del catálogo por cuenta propia.
-Nuestra labor se limita exclusivamente a conectar a Usuarios que requieren una solución en su
-hogar o comercio con contratistas, técnicos o prestadores de servicios independientes (en
-adelante, los "Técnicos"). Los Técnicos no son empleados, agentes, ni subcontratistas de Okupo
-Clic; actúan bajo su propio riesgo, utilizando sus propias herramientas y bajo el régimen de
-prestadores de servicios independientes.
-2. Capacidad Legal y Registro de Cuenta
-Para utilizar la Plataforma, el Usuario debe tener al menos 18 años de edad y plena capacidad
-legal para contratar bajo las leyes mexicanas. Al registrarse, el Usuario se compromete a
-proporcionar información verídica, exacta y actualizada (Nombre completo, teléfono celular,
-correo electrónico y método de pago válido). El Usuario es el único responsable de salvaguardar
-la confidencialidad de sus credenciales de acceso.
-3. Métodos de Asignación de Servicio y Tarifas
-La Plataforma cuenta con tres modalidades para la solicitud, asignación y ejecución de los
-servicios, las cuales el Usuario deberá elegir libremente según el nivel de prioridad de su
-requerimiento:
-A) Asignación Rápida (Mismo Día - Estándar): Diseñada para servicios que se requieren el mismo
-día pero no constituyen una emergencia inmediata. Bajo esta modalidad, la Plataforma
-garantiza que el servicio se brindará dentro del mismo día calendario en que se solicita,
-disponiendo de todo el transcurso del día para su ejecución. Una vez que el Usuario ha realizado
-el pago por adelantado y enviado la solicitud, el sistema le asignará un horario estimado de
-atención. Esta modalidad opera bajo el esquema de tarifas fijas base (Tarifa Normal o Tarifa
-Media según el día y horario).
-B) Botón de Urgencia 24/7 (Prioridad Máxima - Emergencias): Diseñado exclusivamente para
-situaciones críticas, emergencias o servicios que no pueden esperar (ej. fugas masivas de agua,
-cerrajería automotriz/residencial por bloqueo, cortocircuitos, etc.). Al activar el Botón de
-Urgencia 24/7, la Plataforma otorga prioridad máxima a la orden y garantiza un tiempo de
-espera menor a los 60 minutos para el arribo del Técnico al domicilio. Esta modalidad se
-encuentra disponible las 24 horas del día, los 7 días de la semana, y aplica estrictamente la
-Tarifa de Urgencia. El Usuario reconoce que si su requerimiento es apremiante o lo necesita lo
-más pronto posible, es su entera responsabilidad activar esta opción.
-C) Agenda y Ahorra (Programado): Diseñada para servicios planificados a mediano plazo. El
-Usuario puede elegir el día y la hora exacta de su preferencia para la atención, teniendo acceso
-al marketplace de la Plataforma para visualizar los perfiles de los Técnicos disponibles. En esta
-modalidad, cada Técnico independiente establece su propia tarifa de mano de obra. El Usuario
-podrá libremente comparar, elegir y contratar al Técnico que mejor se adapte a su presupuesto,
-historial o calificaciones, reconociendo que el costo final puede variar respecto a las tarifas
-estándar de la Plataforma y que este formato le permite la posibilidad de generar un ahorro.
-4. Métodos de Pago, Pago por Adelantado y Facturación
-Garantía de Pago por Adelantado: Para garantizar el compromiso del servicio y asegurar los
-honorarios, tiempo y traslado del Técnico, es requisito obligatorio e indispensable que el
-Usuario liquide el 100% del costo del servicio por adelantado a través de la Plataforma. Ningún
-Técnico iniciará traslados ni labores si el pago no ha sido previamente procesado, autorizado y
-retenido por el sistema.
-Procesamiento de Pagos (Pasarela Conekta): Todos los pagos por los servicios contratados a
-través de la Plataforma se realizarán de manera digital y segura. Okupo Clic utiliza la pasarela de
-pagos integrada Conekta (Conekta Digital, S.A. de C.V.) para el procesamiento, validación y
-resguardo de los datos de tarjetas de crédito, débito o cualquier otro método habilitado. La
-Plataforma no almacena ni tiene acceso directo a los datos bancarios completos del Usuario.
-Prohibición de Pagos en Efectivo: Queda estrictamente prohibido liquidar los servicios
-estandarizados o dar anticipos en efectivo directamente al Técnico. Okupo Clic no reconocerá
-ninguna garantía, reclamo o disputa sobre montos pagados por fuera de la Plataforma.
-Facturación: En caso de requerir factura fiscal (CFDI), el Usuario deberá solicitarla a través del
-módulo habilitado en la Plataforma dentro del mes calendario en que se realizó el servicio,
-proporcionando sus datos fiscales vigentes (RFC, Régimen Fiscal, Código Postal).
-5. Políticas de Cancelación y Cargos por Traslado
-Cancelación Gratuita: El Usuario podrá cancelar el servicio sin penalización alguna dentro de los
-primeros 5 minutos posteriores a que el Técnico haya aceptado la orden de trabajo.
-Cargo por Traslado / Penalización: Si el Usuario cancela el servicio después de los 5 minutos, o si
-el Técnico se presenta en el domicilio y el servicio no puede ejecutarse por causas imputables al
-Cliente (por ejemplo: dirección incorrecta, ausencia del Cliente, negativa a acreditar propiedad
-en cerrajería, o falta de materiales obligatorios), se cobrará de forma automática un cargo por
-penalización equivalente al costo de la Tarifa Normal Base contratada, con la finalidad de
-indemnizar al Técnico por el tiempo y combustible invertidos.
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <img src="/static/img/logo.svg" alt="OKUPO">
+        <span>OKUPO</span>
+      </a>
+      <nav aria-label="Navegación legal">
+        <a href="/">Inicio</a>
+        <a href="/static/docs/aviso_privacidad.html">Privacidad</a>
+        <a href="/static/docs/terminos_generales.html" class="active">Términos</a>
+      </nav>
+    </div>
+  </header>
 
-6. Reglas de Convivencia, Seguridad y Vicios Ocultos
-Seguridad del Técnico: El Usuario se compromete a brindar un entorno seguro y de respeto para
-el Técnico dentro del domicilio. Se deberá restringir el acceso a mascotas agresivas durante el
-servicio.
-Vicios Ocultos: El Usuario exime de total responsabilidad a Okupo Clic y al Técnico por daños
-derivados de "vicios ocultos" en el inmueble (instalaciones eléctricas defectuosas previas,
-tuberías de agua o gas ocultas y no señaladas en planos, o muros debilitados por humedad
-preexistente).
-7. Canales de Comunicación Oficiales y Prohibición de Trato Directo
-Uso del Chat Seguro: Toda comunicación entre el Usuario y el Técnico (coordinación de llegada,
-envío de fotos del problema, aclaraciones) deberá realizarse única y estrictamente a través del
-Chat Seguro incorporado dentro de la Plataforma.
-Prohibición de Trato por Fuera: Queda estrictamente prohibido el intercambio de números
-telefónicos personales, cuentas de redes sociales o cualquier intento de comunicación fuera de
-la Plataforma. Asimismo, el Usuario se compromete a no contratar de forma directa o privada al
-Técnico para servicios actuales o futuros.
-Sanción: El incumplimiento de esta norma derivará en la baja definitiva y bloqueo de la cuenta
-del Usuario en la Plataforma, además de la pérdida inmediata de cualquier garantía o derecho a
-reclamación.
-8. Obligación de Reportar Anomalías y Conductas Inapropiadas
-El Usuario es corresponsable de mantener la seguridad dentro de la comunidad de Okupo Clic.
-Es obligación estricta del Usuario reportar de inmediato a través del módulo de Soporte de la
-app cualquier anomalía, insinuación, solicitud de dinero por fuera de la app, intercambio de
-información no autorizado o conducta inapropiada por parte del Técnico durante la prestación
-del servicio o en los canales de comunicación.
-9. Políticas de Garantía y Cláusula de No Devolución
-Cláusula de No Devolución de Efectivo: El Usuario reconoce y acepta que, una vez ejecutado y
-finalizado el servicio por el Técnico, Okupo Clic NO realizará devoluciones, reembolsos ni
-reversiones de dinero en efectivo o transferencia bancaria bajo ninguna circunstancia.
-Mecanismo de Re-trabajo por Garantía: En caso de que el Usuario considere que el trabajo fue
-incompleto, defectuoso o mal realizado, deberá levantar su reporte formal dentro del plazo
-estipulado. Si el equipo de soporte dictamina que el reporte es procedente, la garantía se
-ejecutará exclusivamente mediante la asignación de un segundo Técnico calificado, quien
-acudirá al domicilio a corregir, completar o reparar el servicio sin ningún costo adicional para el
-Usuario.
+  <main>
+    <article>
+      <h1>Términos y condiciones</h1>
+      <p class="updated">Última actualización: 29 de diciembre de 2026.</p>
 
-Plazo de Reporte (24 Horas): Para que la solicitud de garantía por re-trabajo sea admitida a
-revisión, el Usuario deberá levantar el reporte en un plazo máximo de 24 horas naturales
-posteriores a la hora de finalización del servicio marcada en la Plataforma. Transcurrido este
-tiempo, el servicio se considerará aceptado a entera satisfacción.
-Evidencia Obligatoria: Para hacer válida la garantía, el Usuario deberá llenar el Formulario de
-Disputa dentro de la app, adjuntando evidencia fotográfica y/o de video clara que demuestre el
-fallo o mala ejecución del servicio reportado. Okupo Clic evaluará la evidencia en un lapso de 48
-a 72 horas para determinar la resolución final del caso.
-10. Propiedad Intelectual
-La marca Okupo Clic, logotipos, interfaces, diseños, código fuente, ilustraciones y bases de datos
-son propiedad exclusiva de los desarrolladores de la Plataforma y están protegidos por la Ley
-Federal de Protección a la Propiedad Industrial en México. Queda prohibida su reproducción,
-clonación, explotación o uso no autorizado.
-11. Jurisdicción y Ley Aplicable
-Para la interpretación, cumplimiento y resolución de cualquier controversia derivada de los
-presentes Términos y Condiciones, las partes se someten expresamente a las leyes aplicables de
-los Estados Unidos Mexicanos y a los tribunales competentes de la ciudad de Guadalajara,
-Jalisco, renunciando a cualquier otro fuero que pudiera corresponderles por razón de sus
-domicilios presentes o futuros.
-    </pre>
+      <h2>1. Quiénes somos</h2>
+      <p>OKUPO es la marca comercial de Daniel Emmanuel Gutierrez Mayoral, persona física con actividad empresarial, con domicilio en Hacienda del Coyote 3355, Edificio 5, letra E, Lomas de Oblatos, Guadalajara, Jalisco, México, C.P. 44720. OKUPO ofrece servicios para casa y negocio, envíos mediante paqueterías terceras y, bajo la línea OKUPO Soluciones, sistemas y automatización de procesos para empresas.</p>
+      <p>Contacto: <a href="mailto:soporteokupo@gmail.com">soporteokupo@gmail.com</a> y WhatsApp <a href="https://wa.me/523314234004" target="_blank" rel="noopener noreferrer">3314234004</a>.</p>
+
+      <h2>2. Aceptación y uso del sitio y la aplicación</h2>
+      <p>Al usar el sitio web, la aplicación o los canales de OKUPO, o al solicitar una cotización o servicio, aceptas estos términos y el <a href="/static/docs/aviso_privacidad.html">Aviso de privacidad</a>. Si no estás de acuerdo, no utilices los servicios.</p>
+      <p>Debes proporcionar información veraz y actualizada, usar los canales únicamente para fines lícitos y no interferir con su funcionamiento o seguridad. OKUPO puede suspender el acceso o rechazar solicitudes cuando exista fraude, abuso, riesgo para colaboradores o clientes, o incumplimiento de estos términos.</p>
+      <p>La disponibilidad de servicios, zonas, horarios y colaboradores puede variar. La publicación de un servicio en el sitio o la aplicación no garantiza disponibilidad inmediata en todas las zonas.</p>
+
+      <h2>3. Cotización y confirmación</h2>
+      <p>Puedes pedir cotización por el sitio, WhatsApp o la aplicación, describiendo el servicio, la zona y, cuando ayude, enviando fotografías o videos.</p>
+      <p>La cotización se basa en la información proporcionada. Si al revisar el lugar o el trabajo aparecen condiciones distintas, materiales adicionales, medidas diferentes o trabajos no contemplados, OKUPO te informará el ajuste antes de realizar el trabajo adicional.</p>
+      <p>Un servicio se considera confirmado cuando OKUPO confirma por escrito o por el canal correspondiente el alcance, precio o forma de determinarlo, fecha y horario, y, en su caso, recibe el anticipo acordado.</p>
+      <p>Los precios pueden variar según zona, horario, urgencia, materiales, tamaño del trabajo y disponibilidad del colaborador.</p>
+      <p>Salvo que se indique otra cosa, los precios cotizados al cliente se entienden en pesos mexicanos. Antes de confirmar, OKUPO procurará indicar si el total incluye impuestos o si éstos se agregan.</p>
+
+      <h2>4. Pagos y facturación</h2>
+      <p>Salvo acuerdo distinto por escrito, la forma habitual de pago es mitad antes de iniciar y mitad al terminar el servicio.</p>
+      <p>Los pagos se realizan por transferencia a la cuenta que OKUPO indique o, cuando esté activo, mediante el procesador de pagos autorizado.</p>
+      <p>El anticipo permite apartar fecha, colaborador y, en su caso, comprar materiales. La liquidación se realiza al concluir el trabajo acordado.</p>
+      <p>Si el servicio requiere materiales, OKUPO indicará si están incluidos en la cotización o si se cobran por separado.</p>
+      <p>OKUPO puede emitir factura CFDI. Para ello, el cliente debe proporcionar oportunamente sus datos fiscales correctos y completos. Las correcciones o cancelaciones de facturas se sujetarán a la legislación fiscal aplicable.</p>
+      <p>No entregues pagos a cuentas, tarjetas o personas distintas a las indicadas por OKUPO. Si un colaborador te pide pagarle directamente un servicio contratado con OKUPO, avísanos antes de hacerlo.</p>
+
+      <h2>5. Cancelaciones y reprogramación</h2>
+      <p>Si necesitas cancelar o reprogramar, avisa lo antes posible por WhatsApp o correo. OKUPO procurará reprogramar sin costo cuando el aviso se reciba con anticipación razonable y no se hayan comprado materiales ni desplazado al colaborador.</p>
+      <p>Si la cancelación ocurre cuando el colaborador ya se desplazó, el trabajo ya inició o se adquirieron materiales no recuperables, podrán cobrarse los gastos comprobables o la parte proporcional del trabajo realizado. Cuando proceda un reembolso, se realizará por el medio que OKUPO determine conforme a la forma de pago original y a la ley.</p>
+      <p>Si OKUPO debe cancelar o reprogramar por causas de fuerza mayor, seguridad, falta de acceso al lugar o indisponibilidad del colaborador, te lo informará y buscará una nueva fecha o el reembolso que corresponda.</p>
+
+      <h2>6. Ejecución del servicio y obligaciones del cliente</h2>
+      <p>El cliente debe permitir el acceso al lugar en la fecha y horario acordados, informar riesgos o condiciones especiales y retirar o proteger objetos frágiles cuando sea necesario.</p>
+      <p>El cliente es responsable de contar con autorización para realizar el trabajo en el inmueble y, cuando aplique, de obtener permisos de terceros, administración del condominio o autoridades.</p>
+      <p>Al terminar, el cliente debe revisar el trabajo y comunicar de inmediato cualquier inconformidad visible, para que OKUPO pueda atenderla.</p>
+      <p>OKUPO puede negarse a realizar trabajos ilícitos, inseguros o que excedan la capacidad técnica del colaborador asignado.</p>
+
+      <h2>7. Garantía</h2>
+      <p>La garantía depende del tipo de servicio, materiales utilizados y condiciones acordadas con el colaborador que realice el trabajo. OKUPO no promete un plazo único de garantía para todos los servicios. Cuando un servicio incluya garantía, OKUPO indicará su alcance y plazo en la cotización, confirmación, factura o comunicación correspondiente.</p>
+      <p>La garantía cubre defectos de mano de obra atribuibles al trabajo realizado, dentro del alcance contratado. No cubre daños por mal uso, desgaste normal, humedad, instalaciones previas defectuosas, materiales aportados por el cliente, intervenciones de terceros o causas ajenas al trabajo de OKUPO, salvo que se acuerde otra cosa por escrito.</p>
+      <p>Para hacer válida una garantía, repórtala por WhatsApp o correo describiendo el problema y, si es posible, enviando fotografías. OKUPO evaluará el caso y, si procede, reparará, repetirá el trabajo o aplicará la solución acordada.</p>
+
+      <h2>8. Colaboradores independientes</h2>
+      <p>Los técnicos y prestadores que realizan servicios a través de OKUPO actúan como colaboradores independientes. OKUPO coordina la solicitud, cotización, cobro al cliente y seguimiento, y paga al colaborador por el trabajo realizado conforme a lo acordado con él.</p>
+      <p>Los colaboradores deben cumplir las reglas de OKUPO, cuidar la información del cliente y realizar el trabajo con diligencia y seguridad. En particular, un colaborador no debe entregar tarjetas, publicidad, números personales ni ofrecer directamente sus servicios a clientes que OKUPO le haya asignado, ni cobrarles por fuera de OKUPO por esos trabajos. El incumplimiento puede causar la baja del colaborador y la pérdida de futuras asignaciones.</p>
+      <p>Si contratas directamente a un colaborador fuera de OKUPO, esa relación será ajena a OKUPO y OKUPO no responderá por su precio, garantía o resultado.</p>
+
+      <h2>9. Envíos y fletes</h2>
+      <p>Cuando OKUPO cotice o gestione envíos, el transporte lo realizará una paquetería o proveedor tercero, conforme a sus tiempos, cobertura, restricciones, límites de peso y medidas, y condiciones de reclamación. OKUPO puede ayudarte a cotizar, generar la guía y dar seguimiento, pero no controla la operación interna de la paquetería.</p>
+      <p>El cliente es responsable de declarar correctamente el contenido, peso y medidas, embalar adecuadamente y no enviar artículos prohibidos, peligrosos o ilícitos. Los retrasos, pérdidas o daños se atenderán conforme a las políticas de la paquetería y la legislación aplicable; OKUPO apoyará con la reclamación cuando haya gestionado la guía.</p>
+      <p>En fletes o mudanzas realizados por colaboradores de OKUPO, el alcance, vehículo, ayudantes, pisos, distancias y objetos especiales deben confirmarse antes del servicio.</p>
+
+      <h2>10. OKUPO Soluciones para empresas</h2>
+      <p>Los servicios de OKUPO Soluciones —como sistemas de citas, inventarios, autofacturación, reportes o automatización de procesos— se prestan conforme a la propuesta, alcance, precio, tiempos y condiciones acordados por escrito con cada empresa. Ninguna función, integración, migración o soporte adicional se entiende incluido si no está en el alcance aceptado.</p>
+      <p>La empresa cliente es responsable de la veracidad de sus datos, de autorizar accesos, de respaldar su información cuando así se acuerde y de cumplir sus obligaciones legales y fiscales. Los anticipos, mensualidades, soporte, mantenimiento y actualizaciones pequeñas incluidos se definirán en cada propuesta o contrato.</p>
+
+      <h2>11. Cuentas, contraseñas y comunicaciones</h2>
+      <p>Si creas una cuenta en la aplicación, eres responsable de mantener la confidencialidad de tu contraseña y de la actividad realizada desde tu cuenta. Avísanos de inmediato si detectas un acceso no autorizado. Cuando inicies sesión con Google o Facebook, también aplican los términos y políticas de esas plataformas.</p>
+      <p>Al proporcionar tu teléfono o correo, aceptas recibir comunicaciones necesarias para cotizar, confirmar, prestar y dar seguimiento al servicio, así como correos transaccionales. Las comunicaciones promocionales se sujetarán al Aviso de privacidad y podrás oponerte a ellas.</p>
+
+      <h2>12. Propiedad intelectual y marca</h2>
+      <p>La marca OKUPO, su nombre, logotipo, sitio web, textos, imágenes, diseños y contenidos son propiedad de Daniel Emmanuel Gutierrez Mayoral o se usan con autorización. No puedes copiarlos, modificarlos, registrarlos ni usarlos para ofrecer servicios que se confundan con OKUPO sin autorización previa por escrito.</p>
+      <p>Las fotografías o materiales que envíes para cotizar siguen siendo tuyos; autorizas a OKUPO a usarlos únicamente para cotizar, prestar el servicio, atender garantías y cumplir obligaciones legales. Cualquier uso publicitario requerirá autorización cuando sea necesaria.</p>
+
+      <h2>13. Responsabilidad</h2>
+      <p>OKUPO responderá por los servicios que confirme y coordine conforme a estos términos y a la legislación aplicable. En la medida permitida por la ley, OKUPO no será responsable por daños indirectos, pérdida de ganancias o consecuencias derivadas de información incorrecta proporcionada por el cliente, falta de acceso al lugar, condiciones ocultas del inmueble, materiales aportados por el cliente, actos de terceros ajenos a OKUPO o eventos de fuerza mayor.</p>
+      <p>Nada en estos términos limita derechos que la ley reconozca a los consumidores ni la responsabilidad que no pueda excluirse legalmente.</p>
+
+      <h2>14. Privacidad</h2>
+      <p>El tratamiento de datos personales se rige por el <a href="/static/docs/aviso_privacidad.html">Aviso de privacidad</a> de OKUPO, que forma parte de estos términos.</p>
+
+      <h2>15. Cambios a los términos</h2>
+      <p>OKUPO puede actualizar estos términos para reflejar cambios en sus servicios, operación o legislación. La versión vigente estará disponible en esta página con su fecha de actualización. Los cambios no afectarán retroactivamente servicios ya confirmados, salvo que la ley exija otra cosa o el cliente los acepte.</p>
+
+      <h2>16. Ley aplicable y jurisdicción</h2>
+      <p>Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Para cualquier controversia relacionada con OKUPO, las partes se someten a los tribunales competentes de Guadalajara, Jalisco, sin perjuicio de los derechos que la legislación de protección al consumidor reconozca al cliente para acudir a la autoridad o tribunal que corresponda.</p>
+
+      <h2>17. Contacto</h2>
+      <p>Para dudas sobre estos términos, escríbenos a <a href="mailto:soporteokupo@gmail.com">soporteokupo@gmail.com</a> o por WhatsApp al <a href="https://wa.me/523314234004" target="_blank" rel="noopener noreferrer">3314234004</a>.</p>
+    </article>
+  </main>
+
+  <footer>
+    OKUPO · Guadalajara, Jalisco · <a href="/">Inicio</a> · <a href="/static/docs/aviso_privacidad.html">Privacidad</a> · <a href="/static/docs/terminos_generales.html">Términos</a>
+  </footer>
 </body>
 </html>

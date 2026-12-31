@@ -13,6 +13,7 @@ import {
   fetchMyAddresses,
   requestQuote,
 } from '../services/api';
+import { LocationPickerMap } from './LocationPickerMap';
 
 interface CatalogQuoteViewProps {
   initialCategory?: string;
@@ -58,6 +59,10 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
   // Create request form inside active quote
   const [reqDescription, setReqDescription] = useState('');
   const [reqAddress, setReqAddress] = useState('');
+  const [reqNeighborhood, setReqNeighborhood] = useState<string | null>(null);
+  const [reqPostalCode, setReqPostalCode] = useState<string | null>(null);
+  const [reqLat, setReqLat] = useState<number | null>(null);
+  const [reqLng, setReqLng] = useState<number | null>(null);
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [creatingRequest, setCreatingRequest] = useState(false);
 
@@ -143,11 +148,20 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
         task: selectedTask.task,
         description: reqDescription,
         address: reqAddress,
-        coordinates: null,
+        coordinates:
+          reqLat !== null && reqLng !== null ? `${reqLat.toFixed(6)}, ${reqLng.toFixed(6)}` : null,
+        neighborhood: reqNeighborhood,
+        postal_code: reqPostalCode,
+        lat: reqLat,
+        lng: reqLng,
         force_urgent: forceUrgent,
       });
       setReqDescription('');
       setReqAddress('');
+      setReqNeighborhood(null);
+      setReqPostalCode(null);
+      setReqLat(null);
+      setReqLng(null);
       onRequestCreated?.(created.id);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'No se pudo crear la solicitud.');
@@ -163,7 +177,7 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
       <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight">
-            Catálogo y Cotizador Okupo-Clic
+            Catálogo y Cotizador Okupo
           </h2>
           <p className="text-xs text-gray-500">
             Precios oficiales en tiempo real con desglose transparente.
@@ -199,7 +213,7 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
             onClick={() => setSelectedCategory('all')}
             className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
               selectedCategory === 'all'
-                ? 'bg-emerald-600 text-white'
+                ? 'bg-oku-terracotta text-white'
                 : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
             }`}
           >
@@ -212,7 +226,7 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
               onClick={() => setSelectedCategory(cat.key)}
               className={`px-3 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                 selectedCategory === cat.key
-                  ? 'bg-emerald-600 text-white'
+                  ? 'bg-oku-terracotta text-white'
                   : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-50'
               }`}
             >
@@ -224,11 +238,11 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
 
       {/* Active Quote Card */}
       {selectedTask && (
-        <div className="bg-white rounded-3xl p-5 shadow-lg border border-emerald-200 space-y-3">
+        <div className="bg-white rounded-3xl p-5 shadow-md border border-oku-peach space-y-3">
           <div className="flex items-start justify-between gap-2">
             <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                Cotización Okupo-Clic
+              <div className="text-[11px] font-bold uppercase tracking-wider text-oku-terracotta-dark">
+                Cotización Okupo
               </div>
               <h3 className="text-lg font-extrabold text-gray-900">{selectedTask.label}</h3>
             </div>
@@ -259,12 +273,12 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
           ) : (
             quote && (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div className="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-2xl bg-oku-peach-soft border border-oku-peach">
                   <div>
-                    <div className="text-xs text-emerald-800 font-medium">
+                    <div className="text-xs text-oku-terracotta-dark font-medium">
                       {TIER_LABEL[quote.tier].text}
                     </div>
-                    <div className="text-2xl font-extrabold text-emerald-900">
+                    <div className="text-2xl font-extrabold text-oku-brown">
                       {money(quote.unit_price)} MXN
                     </div>
                   </div>
@@ -324,10 +338,13 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
                                 <button
                                   key={addr.id}
                                   type="button"
-                                  onClick={() => setReqAddress(addr.address_line)}
+                                  onClick={() => {
+                                    setReqAddress(addr.address_line);
+                                    setReqPostalCode(addr.postal_code || null);
+                                  }}
                                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                                     selected
-                                      ? 'bg-emerald-600 text-white border-emerald-600'
+                                      ? 'bg-oku-terracotta text-white border-oku-terracotta'
                                       : 'bg-white text-[#2a1b12] border-[#d4b996] hover:bg-[#efe6d2]'
                                   }`}
                                 >
@@ -339,14 +356,19 @@ export const CatalogQuoteView: React.FC<CatalogQuoteViewProps> = ({
                           </div>
                         </div>
                       )}
-                      <input
-                        type="text"
-                        required
-                        minLength={6}
-                        value={reqAddress}
-                        onChange={(e) => setReqAddress(e.target.value)}
-                        placeholder="Dirección donde se realizará el servicio"
-                        className="w-full px-3 py-2 rounded-xl border border-gray-200 bg-white text-xs"
+                      <LocationPickerMap
+                        address={reqAddress}
+                        lat={reqLat}
+                        lng={reqLng}
+                        placeholder="Busca la dirección donde se realizará el servicio..."
+                        height={200}
+                        onChange={(loc) => {
+                          setReqAddress(loc.address);
+                          setReqNeighborhood(loc.neighborhood || null);
+                          setReqPostalCode(loc.postalCode || null);
+                          setReqLat(loc.lat);
+                          setReqLng(loc.lng);
+                        }}
                       />
                       <textarea
                         required

@@ -1,82 +1,267 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aviso de Privacidad - Okupo</title>
-            <style>
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            padding: 20px; 
-            line-height: 1.6; 
-            color: #333;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-        .logo { text-align: center; margin-bottom: 20px; }
-        .logo img { width: 160px; height: auto; }
-        h1 { font-size: 20px; text-align: center; margin-bottom: 30px; }
-        pre { 
-            white-space: pre-wrap; 
-            word-wrap: break-word;
-            font-family: inherit;
-            background: #f9f9f9;
-            padding: 15px;
-            border-radius: 10px;
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aviso de privacidad | OKUPO</title>
+  <link rel="icon" href="/icon.jpg" type="image/jpeg">
+  <style>
+    :root {
+      --bg: #fdf8f2;
+      --surface: #ffffff;
+      --ink: #2c241d;
+      --muted: #6b5b4e;
+      --accent: #ec662c;
+      --border: #efe3d5;
+      --callout-bg: #fff5ed;
+      --callout-border: #f3c4a4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+    }
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .brand img { height: 28px; width: auto; }
+    nav {
+      display: flex;
+      gap: 14px;
+      font-size: 14px;
+    }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    nav a:hover, nav a.active { color: var(--accent); }
+    main {
+      max-width: 780px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+    article {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 4px 20px rgba(44, 36, 29, 0.04);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 26px;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+    .updated {
+      margin: 0 0 24px;
+      font-size: 14px;
+      color: var(--muted);
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h2 {
+      font-size: 18px;
+      margin: 24px 0 8px;
+      color: var(--ink);
+    }
+    h3 {
+      font-size: 16px;
+      margin: 16px 0 8px;
+      color: var(--ink);
+    }
+    p { margin: 0 0 12px; font-size: 15px; }
+    ul {
+      margin: 0 0 14px;
+      padding-left: 20px;
+    }
+    li { margin-bottom: 6px; font-size: 15px; }
+    .callout {
+      background: var(--callout-bg);
+      border: 1px solid var(--callout-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    a { color: var(--accent); }
+    footer {
+      max-width: 780px;
+      margin: 0 auto 32px;
+      padding: 0 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); text-decoration: underline; }
+    @media (max-width: 480px) {
+      article { padding: 20px 16px; border-radius: 14px; }
+      h1 { font-size: 22px; }
+      h2 { font-size: 17px; }
+      p, li { font-size: 14px; }
+    }
+  </style>
 </head>
 <body>
-    <div class="logo"><img src="/static/img/logo.svg" alt="Okupo Logo"></div>
-    <h1>AVISO DE PRIVACIDAD INTEGRAL - OKUPO CLIC</h1>
-    <pre>
-Okupo Clic (en adelante "La Plataforma"), con domicilio en la ciudad de Guadalajara, Jalisco, es la
-entidad responsable del tratamiento de los datos personales que usted nos proporciona. La
-protección de su información es nuestra prioridad.
-1. Datos Personales que Recabamos
-Para la correcta prestación de nuestros servicios de intermediación tecnológica, recabamos los
-siguientes datos:
-Datos de Identificación y Contacto: Nombre completo, teléfono celular, correo electrónico, dirección
-de domicilio, INE o identificación oficial.
-Datos Financieros: Datos de tarjetas de crédito o débito procesados de forma segura a través de
-nuestra pasarela de pagos (Conekta). Nosotros no almacenamos los números de tarjeta completos.
-Datos de Ubicación (GPS): Recabamos la ubicación en tiempo real de Usuarios y Técnicos para la
-asignación eficiente de servicios, el cálculo de tiempos de arribo y la seguridad durante el trayecto.
-Datos Sensibles: Para los Técnicos, recabamos copia de antecedentes no penales y comprobantes
-de domicilio para fines de seguridad y validación de confianza.
-Material Fotográfico: Fotografías de las instalaciones, bienes o inmuebles para evidenciar el estado
-de los servicios (antes y después).
-2. Finalidades del Tratamiento
-Sus datos personales serán utilizados para las siguientes finalidades:
-Primarias: Proveer el servicio de conexión entre Usuarios y Técnicos, gestionar el procesamiento de
-pagos, verificar la identidad de los prestadores de servicios, enviar notificaciones de estatus de
-servicios y dar soporte técnico.
-Secundarias: Envío de publicidad, ofertas promocionales, mejora de la experiencia de usuario dentro
-de la app y uso de material gráfico (fotos de servicios) para difusión en redes sociales y materiales
-promocionales de Okupo Clic (con base en la cesión de derechos establecida en nuestros contratos).
-3. Transferencia de Datos
-Sus datos pueden ser compartidos con:
-Técnicos: El Usuario autoriza que compartamos su dirección y nombre con el Técnico asignado para
-que este pueda prestar el servicio.
-Usuarios: El Técnico autoriza que su nombre, foto de perfil y calificaciones sean visibles para el
-Usuario.
-Pasarelas de Pago: Compartimos los datos mínimos necesarios con Conekta para procesar los
-cobros de forma segura.
+  <header>
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <img src="/static/img/logo.svg" alt="OKUPO">
+        <span>OKUPO</span>
+      </a>
+      <nav aria-label="Navegación legal">
+        <a href="/">Inicio</a>
+        <a href="/static/docs/aviso_privacidad.html" class="active">Privacidad</a>
+        <a href="/static/docs/terminos_generales.html">Términos</a>
+      </nav>
+    </div>
+  </header>
 
-Autoridades: Solo cuando sea requerido por mandato judicial o legal por las autoridades
-competentes.
-4. Derechos ARCO
-Usted tiene derecho a conocer qué datos tenemos de usted, para qué los usamos y las condiciones
-de su uso (Acceso), pedir que los corrijamos si están desactualizados (Rectificación), solicitar que los
-eliminemos de nuestros registros (Cancelación) u oponerse al uso de sus datos para fines
-específicos (Oposición).
-Para ejercer estos derechos, el Usuario o Técnico deberá enviar una solicitud formal al correo de
-contacto oficial de Okupo Clic que se indique dentro de la aplicación, adjuntando identificación oficial
-vigente.
-5. Cambios al Aviso de Privacidad
-Cualquier modificación a este aviso será comunicada a través de la aplicación o mediante correo
-electrónico. El uso continuo de Okupo Clic tras la publicación de los cambios constituye la aceptación
-de los mismos.
-    </pre>
+  <main>
+    <article>
+      <h1>Aviso de privacidad</h1>
+      <p class="updated">Última actualización: 29 de diciembre de 2026.</p>
+
+      <h2>1. Responsable</h2>
+      <p>Daniel Emmanuel Gutierrez Mayoral, persona física con actividad empresarial, operando bajo la marca OKUPO, con domicilio en Hacienda del Coyote 3355, Edificio 5, letra E, Lomas de Oblatos, Guadalajara, Jalisco, México, C.P. 44720, es responsable del tratamiento de los datos personales descritos en este aviso.</p>
+      <p>Contacto para asuntos de privacidad y derechos ARCO: <a href="mailto:soporteokupo@gmail.com">soporteokupo@gmail.com</a>. También puedes comunicarte por WhatsApp al <a href="https://wa.me/523314234004" target="_blank" rel="noopener noreferrer">3314234004</a>.</p>
+      <div class="callout">
+        <strong>Importante:</strong> este aviso separa el tratamiento de datos de clientes y de colaboradores/técnicos. A los clientes no se les piden documentos de identidad para solicitar un servicio. A los colaboradores sí se les pueden pedir documentos para verificar su identidad y antecedentes antes de asignarles trabajos.
+      </div>
+
+      <h2>2. Datos personales que tratamos</h2>
+
+      <h3>2.1 Clientes</h3>
+      <p>Cuando solicitas una cotización o servicio para tu casa o negocio por el sitio web, WhatsApp o la aplicación, podemos tratar:</p>
+      <ul>
+        <li>Nombre y datos de contacto: teléfono, WhatsApp y correo electrónico.</li>
+        <li>Zona, domicilio o ubicación donde se prestará el servicio, cuando sea necesario para cotizar, agendar o acudir.</li>
+        <li>Descripción del servicio, fotografías o videos que envíes para cotizar, fecha y horario preferidos.</li>
+        <li>Datos de facturación que proporciones voluntariamente: nombre o razón social, RFC, código postal fiscal, régimen fiscal, uso de CFDI y correo para enviar la factura.</li>
+        <li>Información de pago necesaria para confirmar el servicio, como comprobantes de transferencia. OKUPO no solicita ni almacena números completos de tarjeta; cuando se active el pago en línea, los datos de la tarjeta los procesará directamente el procesador de pagos correspondiente.</li>
+        <li>Mensajes, cotizaciones, historial de servicios, garantías y comunicaciones relacionadas.</li>
+        <li>Datos técnicos básicos del sitio o la aplicación, como dirección IP, navegador, dispositivo y registros de uso, para seguridad y funcionamiento.</li>
+      </ul>
+      <p>A los clientes no se les solicita INE, comprobante de domicilio ni carta de policía para pedir un servicio.</p>
+
+      <h3>2.2 Colaboradores y técnicos</h3>
+      <p>Cuando una persona quiere colaborar con OKUPO como técnico o prestador independiente, podemos tratar:</p>
+      <ul>
+        <li>Nombre, teléfono, WhatsApp, correo electrónico, zona de cobertura, oficio, experiencia, tarifas y disponibilidad.</li>
+        <li>INE, comprobante de domicilio y carta de policía o constancia equivalente, únicamente para verificar identidad, domicilio y antecedentes antes de asignar trabajos.</li>
+        <li>Datos bancarios necesarios para pagarle sus servicios y, en su caso, datos fiscales para que emita o reciba comprobantes.</li>
+        <li>Información de trabajos asignados, cotizaciones, fotografías de evidencia, evaluaciones, incidencias, garantías y comunicaciones.</li>
+      </ul>
+      <p>Los documentos de colaboradores se tratan como información confidencial, con acceso limitado a las personas que necesiten verificarlos o administrar la relación de colaboración. No se publican ni se entregan a clientes, salvo que exista una obligación legal o sea indispensable para atender una reclamación y se informe conforme a la ley.</p>
+
+      <h3>2.3 Empresas de OKUPO Soluciones</h3>
+      <p>Para cotizar o prestar servicios de OKUPO Soluciones a empresas podemos tratar datos de contacto de representantes y usuarios autorizados, información operativa que la empresa decida compartir para el proyecto y datos de facturación. El alcance, acceso y tratamiento específico se acordará en la propuesta o contrato correspondiente.</p>
+
+      <h2>3. Finalidades primarias</h2>
+      <p>Usamos los datos personales para las siguientes finalidades necesarias:</p>
+      <ul>
+        <li>Recibir, cotizar, agendar, confirmar y dar seguimiento a servicios para casa o negocio.</li>
+        <li>Comunicarnos contigo por WhatsApp, correo electrónico, llamada o dentro de la aplicación.</li>
+        <li>Asignar al colaborador adecuado y compartirle únicamente los datos necesarios para realizar el trabajo, como nombre, zona o domicilio del servicio, descripción y horario.</li>
+        <li>Verificar la identidad y antecedentes de colaboradores antes de asignarles trabajos.</li>
+        <li>Procesar pagos, anticipos, liquidaciones a colaboradores y reembolsos cuando procedan.</li>
+        <li>Emitir facturas CFDI y cumplir obligaciones fiscales, contables y legales.</li>
+        <li>Atender garantías, reclamaciones, incidencias y solicitudes de soporte.</li>
+        <li>Crear y administrar cuentas de usuario cuando la aplicación lo permita, incluida la autenticación con Google o Facebook si eliges usarla.</li>
+        <li>Enviar correos transaccionales, como confirmaciones, recuperación de contraseña, cotizaciones, facturas o avisos del servicio.</li>
+        <li>Proteger la seguridad del sitio, la aplicación, los usuarios y la operación, y prevenir fraude o uso indebido.</li>
+        <li>Prestar, mantener y dar soporte a los servicios de OKUPO Soluciones contratados por empresas.</li>
+      </ul>
+
+      <h2>4. Finalidades secundarias</h2>
+      <p>Con tu consentimiento o cuando la ley lo permita, también podemos usar tus datos para:</p>
+      <ul>
+        <li>Enviar promociones, novedades o información comercial de OKUPO.</li>
+        <li>Realizar encuestas de satisfacción y mejorar nuestros servicios.</li>
+        <li>Usar fotografías de trabajos terminados con fines de difusión, únicamente cuando no identifiquen a personas y contemos con autorización cuando sea necesaria.</li>
+      </ul>
+      <p>Puedes oponerte a estas finalidades secundarias escribiendo a <a href="mailto:soporteokupo@gmail.com">soporteokupo@gmail.com</a>. Negarte no afectará la prestación del servicio que solicites.</p>
+
+      <h2>5. Procesadores, encargados y transferencias necesarias</h2>
+      <p>OKUPO puede apoyarse en proveedores que tratan datos por cuenta de OKUPO o que reciben únicamente la información necesaria para prestar su servicio. Entre ellos pueden estar:</p>
+      <ul>
+        <li>Netlify, para hospedar el sitio web.</li>
+        <li>Resend, para enviar correos transaccionales.</li>
+        <li>Google y Meta/Facebook, cuando elijas iniciar sesión con esas cuentas o interactúes con nuestros canales en sus plataformas.</li>
+        <li>WhatsApp/Meta, para la comunicación que realices por ese medio.</li>
+        <li>Procesadores de pago, cuando se active el pago en línea, para autorizar y procesar cobros.</li>
+        <li>Proveedor autorizado de certificación (PAC) y herramientas de facturación, para timbrar y entregar CFDI.</li>
+        <li>Paqueterías y proveedores de envíos, cuando contrates un envío, para cotizar, generar guías, recolectar y entregar paquetes.</li>
+        <li>Colaboradores asignados, únicamente con los datos indispensables para realizar el servicio solicitado.</li>
+        <li>Autoridades competentes, cuando exista una obligación legal, requerimiento válido o sea necesario para ejercer o defender derechos.</li>
+      </ul>
+      <p>OKUPO no vende datos personales. Las transferencias distintas a las necesarias para prestar el servicio, cumplir la ley o atender tu solicitud requerirán tu consentimiento cuando éste sea exigible.</p>
+
+      <h2>6. Inicio de sesión con Google o Facebook</h2>
+      <p>Cuando esta función esté activa y elijas usarla, Google o Facebook podrán compartir con OKUPO datos básicos de tu cuenta, como nombre, correo electrónico e identificador de usuario, conforme a los permisos que autorices en esa plataforma. OKUPO no recibe tu contraseña de Google o Facebook. Puedes revocar el acceso desde la configuración de tu cuenta en la plataforma correspondiente.</p>
+
+      <h2>7. Derechos ARCO, revocación y limitación</h2>
+      <p>Tienes derecho a acceder a tus datos personales, rectificarlos si son inexactos o incompletos, cancelarlos cuando consideres que no se requieren para alguna finalidad, y oponerte a su tratamiento para fines específicos. También puedes revocar tu consentimiento cuando el tratamiento se base en él y solicitar la limitación del uso o divulgación de tus datos.</p>
+      <p>Para ejercer estos derechos, envía un correo a <a href="mailto:soporteokupo@gmail.com">soporteokupo@gmail.com</a> con el asunto “Derechos ARCO” e incluye:</p>
+      <ul>
+        <li>Tu nombre y un medio para responderte.</li>
+        <li>La descripción clara del derecho que quieres ejercer y de los datos relacionados.</li>
+        <li>Información que permita localizar tu solicitud, servicio o cuenta.</li>
+        <li>Cuando sea necesario para acreditar tu identidad o representación, la documentación correspondiente. Te indicaremos si hace falta algún dato adicional.</li>
+      </ul>
+      <p>Responderemos dentro de los plazos previstos por la legislación mexicana aplicable. Si tu solicitud procede, la haremos efectiva conforme a la ley. La cancelación o revocación puede no proceder de inmediato cuando exista una obligación legal, fiscal, contractual o de garantía que requiera conservar determinada información.</p>
+
+      <h2>8. Cookies y tecnologías de seguimiento</h2>
+      <p>El sitio y la aplicación pueden utilizar cookies o tecnologías similares necesarias para recordar preferencias, mantener sesiones, medir uso, mejorar el funcionamiento y proteger la seguridad. Puedes bloquear o eliminar cookies desde la configuración de tu navegador; algunas funciones podrían dejar de operar correctamente si lo haces. Los proveedores externos mencionados pueden usar sus propias tecnologías conforme a sus políticas.</p>
+
+      <h2>9. Seguridad</h2>
+      <p>OKUPO aplica medidas administrativas, técnicas y físicas razonables para proteger los datos personales contra pérdida, uso indebido, acceso no autorizado, alteración o divulgación. El acceso a documentos de colaboradores se limita a fines de verificación y administración. Ningún sistema es absolutamente seguro; si detectas un uso indebido de tu cuenta o información, avísanos de inmediato a <a href="mailto:soporteokupo@gmail.com">soporteokupo@gmail.com</a>.</p>
+
+      <h2>10. Conservación y borrado</h2>
+      <p>Documentos de colaboradores (INE, comprobante de domicilio y carta de policía): se conservarán mientras el colaborador esté activo y hasta 12 meses después de su baja, para atender reclamaciones, garantías o incidencias, salvo que una obligación legal exija conservarlos por más tiempo. Cumplido ese plazo, se eliminarán o anonimizarán de forma segura.</p>
+      <p>Datos de clientes y servicios: se conservarán durante la relación y por el tiempo necesario para garantías, reclamaciones, soporte y obligaciones legales.</p>
+      <p>Datos fiscales y contables: se conservarán por 5 años o por el plazo que exija la legislación aplicable.</p>
+      <p>Los datos que ya no sean necesarios se eliminarán, bloquearán o anonimizarán conforme a la ley.</p>
+
+      <h2>11. Menores de edad</h2>
+      <p>Los servicios de OKUPO están dirigidos a personas mayores de edad. Si un menor nos proporciona datos sin autorización de quien ejerza la patria potestad o tutela, podremos eliminarlos cuando tengamos conocimiento de ello.</p>
+
+      <h2>12. Cambios a este aviso</h2>
+      <p>OKUPO puede actualizar este aviso para reflejar cambios en su operación, servicios, proveedores o en la legislación. La versión vigente estará disponible en esta página, con su fecha de actualización. Cuando el cambio sea relevante, procuraremos informarlo por el sitio web, la aplicación, correo electrónico o WhatsApp.</p>
+
+      <h2>13. Contacto</h2>
+      <p>Para dudas sobre este aviso o sobre el tratamiento de tus datos personales, escribe a <a href="mailto:soporteokupo@gmail.com">soporteokupo@gmail.com</a> o comunícate por WhatsApp al <a href="https://wa.me/523314234004" target="_blank" rel="noopener noreferrer">3314234004</a>.</p>
+    </article>
+  </main>
+
+  <footer>
+    OKUPO · Guadalajara, Jalisco · <a href="/">Inicio</a> · <a href="/static/docs/aviso_privacidad.html">Privacidad</a> · <a href="/static/docs/terminos_generales.html">Términos</a>
+  </footer>
 </body>
 </html>

@@ -96,7 +96,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Mínimo 8 caracteres"
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-gray-900 focus:outline-none"
+                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-oku-terracotta focus:ring-2 focus:ring-oku-terracotta/15 text-sm text-gray-900 focus:outline-none"
               />
             </div>
 
@@ -115,14 +115,14 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repite la nueva contraseña"
-                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-gray-900 focus:outline-none"
+                className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-oku-terracotta focus:ring-2 focus:ring-oku-terracotta/15 text-sm text-gray-900 focus:outline-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting || !token}
-              className="w-full py-3 px-6 rounded-2xl font-bold text-white bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 shadow-md transition-all disabled:opacity-50 cursor-pointer"
+              className="w-full py-3 px-6 rounded-2xl font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark shadow-sm transition-all disabled:opacity-50 cursor-pointer"
             >
               {submitting ? 'Actualizando...' : 'Guardar nueva contraseña'}
             </button>
@@ -133,7 +133,7 @@ export const ResetPasswordView: React.FC<ResetPasswordViewProps> = ({
           <button
             type="button"
             onClick={onBackToLogin}
-            className="text-xs font-bold text-emerald-700 hover:text-emerald-900 hover:underline cursor-pointer"
+            className="text-xs font-bold text-oku-terracotta-dark hover:text-oku-brown hover:underline cursor-pointer"
           >
             ← Ir a iniciar sesión
           </button>

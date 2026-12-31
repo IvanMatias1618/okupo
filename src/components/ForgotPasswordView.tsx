@@ -75,14 +75,14 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="usuario@okupo.mx"
-              className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-sm text-gray-900 focus:outline-none"
+              className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-oku-terracotta focus:ring-2 focus:ring-oku-terracotta/15 text-sm text-gray-900 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full py-3 px-6 rounded-2xl font-bold text-white bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 shadow-md transition-all disabled:opacity-50 cursor-pointer"
+            className="w-full py-3 px-6 rounded-2xl font-bold text-white bg-oku-terracotta hover:bg-oku-terracotta-dark shadow-sm transition-all disabled:opacity-50 cursor-pointer"
           >
             {submitting ? 'Enviando...' : 'Enviar instrucciones'}
           </button>
@@ -92,7 +92,7 @@ export const ForgotPasswordView: React.FC<ForgotPasswordViewProps> = ({
           <button
             type="button"
             onClick={onBackToLogin}
-            className="text-xs font-bold text-emerald-700 hover:text-emerald-900 hover:underline cursor-pointer"
+            className="text-xs font-bold text-oku-terracotta-dark hover:text-oku-brown hover:underline cursor-pointer"
           >
             ← Volver al inicio de sesión
           </button>

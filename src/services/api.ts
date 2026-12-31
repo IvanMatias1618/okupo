@@ -2,6 +2,7 @@ import type {
   AuthResponse,
   Bussines,
   CatalogResponse,
+  ClientReview,
   Colaborator,
   CollaboratorDetailResponse,
   CollaboratorReviewsResponse,
@@ -23,17 +24,22 @@ import type {
   InvoiceRecord,
   LoginRequest,
   MessageResponse,
+  NotificationItem,
   OkupoClickQuote,
+  OpenServiceRequestSummary,
   PaymentRecord,
   PendingCollaboratorSummary,
   PortfolioItem,
+  PublicBusinessProfile,
   PublicBusinessSummary,
   QuoteRequest,
   RegisterRequest,
   RejectCollaboratorRequest,
   ReplySupportTicketPayload,
   RequestMessage,
+  ResendVerificationRequest,
   ResetPasswordRequest,
+  ReviewHelpfulResponse,
   SavedAddress,
   ServiceEvidence,
   ServiceOffer,
@@ -46,6 +52,7 @@ import type {
   UpdateProfilePayload,
   UpsertAddressPayload,
   UserProfile,
+  VerifyEmailRequest,
 } from '../types';
 
 const STORAGE_API_KEY = 'okupo_finite_api_url';
@@ -185,9 +192,13 @@ export async function loginUser(payload: LoginRequest, demoMode = false): Promis
         rol: 'Client',
         created_at: new Date().toISOString(),
         terms_accepted_at: new Date().toISOString(),
-        terms_version: '2026-08-v1',
+        terms_version: '2026-12-v2',
         phone: null,
         avatar_url: null,
+        preferences: { prefers_invoice: false, has_pets: false, preferred_time: 'any' },
+        client_rating_avg: null,
+        client_rating_count: 0,
+        email_verified_at: new Date().toISOString(),
       },
     };
   }
@@ -233,9 +244,13 @@ export async function registerUser(
         rol: 'Client',
         created_at: now,
         terms_accepted_at: now,
-        terms_version: '2026-08-v1',
+        terms_version: '2026-12-v2',
         phone: null,
         avatar_url: null,
+        preferences: { prefers_invoice: false, has_pets: false, preferred_time: 'any' },
+        client_rating_avg: null,
+        client_rating_count: 0,
+        email_verified_at: now,
       },
     };
   }
@@ -801,9 +816,9 @@ export async function fetchMyInvoices(token: string): Promise<InvoiceRecord[]> {
 export async function fetchOpenRequests(
   token: string,
   category?: string
-): Promise<ServiceRequest[]> {
+): Promise<OpenServiceRequestSummary[]> {
   const qs = category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : '';
-  return authFetchJson<ServiceRequest[]>(
+  return authFetchJson<OpenServiceRequestSummary[]>(
     `/api/requests/open${qs}`,
     token,
     { method: 'GET' },
@@ -920,6 +935,33 @@ export async function fetchAdminSupportTickets(token: string): Promise<SupportTi
     { method: 'GET' },
     'No se pudieron cargar los tickets de soporte.'
   );
+}
+
+export async function fetchMyBusinesses(token: string): Promise<Bussines[]> {
+  return authFetchJson<Bussines[]>(
+    '/api/collaborator/businesses',
+    token,
+    { method: 'GET' },
+    'No se pudieron cargar tus negocios.'
+  );
+}
+
+export async function fetchPublicBusinessProfile(
+  businessId: string
+): Promise<PublicBusinessProfile> {
+  const baseUrl = getApiBaseUrl();
+  try {
+    const response = await fetch(`${baseUrl}/api/businesses/${businessId}`, {
+      method: 'GET',
+      headers: { Accept: 'application/json' },
+    });
+    if (!response.ok) {
+      throw new Error(await parseErrorMessage(response, 'No se pudo cargar el perfil del negocio.'));
+    }
+    return (await response.json()) as PublicBusinessProfile;
+  } catch (error: unknown) {
+    handleNetworkError(error, baseUrl);
+  }
 }
 
 export async function replyAdminSupportTicket(
@@ -1056,4 +1098,101 @@ export async function removeFavoriteCollaborator(
     { method: 'DELETE' },
     'No se pudo quitar de favoritos.'
   );
+}
+
+// ============================================================================
+// Slice 9: Voto útil en reseñas, calificación a cliente y notificaciones
+// ============================================================================
+
+export async function toggleReviewHelpful(
+  token: string,
+  reviewId: string
+): Promise<ReviewHelpfulResponse> {
+  return authFetchJson<ReviewHelpfulResponse>(
+    `/api/reviews/${reviewId}/helpful`,
+    token,
+    { method: 'POST' },
+    'No se pudo actualizar el voto útil.'
+  );
+}
+
+export async function createClientReview(
+  token: string,
+  requestId: string,
+  payload: CreateReviewPayload
+): Promise<ClientReview> {
+  return authFetchJson<ClientReview>(
+    `/api/requests/${requestId}/client-review`,
+    token,
+    { method: 'POST', body: JSON.stringify(payload) },
+    'No se pudo calificar al cliente.'
+  );
+}
+
+export async function fetchMyNotifications(token: string): Promise<NotificationItem[]> {
+  return authFetchJson<NotificationItem[]>(
+    '/api/notifications',
+    token,
+    { method: 'GET' },
+    'No se pudieron cargar las notificaciones.'
+  );
+}
+
+// ============================================================================
+// Verificación de correo electrónico (REQ-ID-01)
+// ============================================================================
+
+export async function verifyEmailToken(
+  payload: VerifyEmailRequest,
+  demoMode = false
+): Promise<MessageResponse> {
+  if (demoMode) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return { message: 'Correo verificado correctamente. (Modo Demo)' };
+  }
+  const baseUrl = getApiBaseUrl();
+  try {
+    const response = await fetch(`${baseUrl}/api/auth/verify-email`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(
+        await parseErrorMessage(response, 'El enlace de verificación es inválido o ha expirado.')
+      );
+    }
+    return (await response.json()) as MessageResponse;
+  } catch (error: unknown) {
+    handleNetworkError(error, baseUrl);
+  }
+}
+
+export async function resendVerificationEmail(
+  payload: ResendVerificationRequest,
+  demoMode = false
+): Promise<MessageResponse> {
+  if (demoMode) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return {
+      message:
+        'Si la cuenta existe y aún no está verificada, enviaremos un nuevo enlace. (Modo Demo)',
+    };
+  }
+  const baseUrl = getApiBaseUrl();
+  try {
+    const response = await fetch(`${baseUrl}/api/auth/resend-verification`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      throw new Error(
+        await parseErrorMessage(response, 'No se pudo reenviar el correo de verificación.')
+      );
+    }
+    return (await response.json()) as MessageResponse;
+  } catch (error: unknown) {
+    handleNetworkError(error, baseUrl);
+  }
 }
